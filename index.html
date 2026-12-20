@@ -1803,10 +1803,31 @@ function beep(){
     });
   }catch(e){}
 }
+/* clock tick-tock every second while the timer runs: a short wooden
+   click, alternating high (tick) and low (tock), a little louder in
+   the last ten seconds */
+var tickHigh = true;
+function tickTock(){
+  try{
+    if(!audioCtx) return;
+    var t = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(tickHigh ? 1700 : 1150, t);
+    osc.frequency.exponentialRampToValueAtTime(tickHigh ? 900 : 600, t + 0.05);
+    gain.gain.setValueAtTime(remaining <= 10 ? 0.32 : 0.18, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.07);
+    tickHigh = !tickHigh;
+  }catch(e){}
+}
 toggle.addEventListener('click', function(){
   if(timerId){ stopTimer(); toggle.textContent = 'המשך'; return; }
   if(remaining === 0) remaining = totalSeconds;
+  /* the click is the user gesture that lets the browser play sound */
+  try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
   if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  tickHigh = true; tickTock();
   toggle.textContent = 'השהיה';
   timerId = setInterval(function(){
     remaining -= 1;
@@ -1816,6 +1837,7 @@ toggle.addEventListener('click', function(){
       return;
     }
     drawTimer();
+    tickTock();
   }, 1000);
 });
 document.getElementById('timerReset').addEventListener('click', function(){
