@@ -694,7 +694,7 @@ footer{text-align:center; color:var(--muted); padding:44px 20px 10px; font-size:
   <div class="clip-shade" aria-hidden="true"></div>
   <div class="clip-head">
     <h2 tabindex="-1" id="clipTitle">מחנה קיץ תשס״ח</h2>
-    <p id="clipSubtitle">השיר המלא, עם תמונות מהמחנה</p>
+    <p id="clipSubtitle"></p>
   </div>
   <div class="clip-controls">
     <div class="clip-dots" id="clipDots" aria-hidden="true"></div>
@@ -751,7 +751,7 @@ var TILTS = [-2.4, 1.8, -1.2, 2.6, -1.8, 1.2, -2.8, 2.2];
 var SONGS = [
   {src:'assets/song-1.mp3', orig:'assets/orig-1.mp3', name:'מישרים'},
   {src:'assets/song-2.mp3', orig:'assets/orig-2.mp3', name:'המנון כנס חנוכה בטוב טעם'},
-  {src:'assets/song-3.mp3', orig:'assets/orig-3.mp3', name:'שירים סמינר שרנסקי · רצועה 1'},
+  {src:'assets/song-3.mp3', orig:'assets/orig-3.mp3', name:'שיר גולדי פישר ויוכי שטראובר'},
   {src:'assets/song-4.mp3', orig:'assets/orig-4.mp3', name:'דורות ישרים'},
   {src:'assets/song-5.mp3', orig:'assets/orig-5.mp3', name:'שיר מחנה קיץ תשס"ח', clip:'camp'},
   {src:'assets/song-6.mp3', orig:'assets/orig-6.mp3', name:'להיות שייכת'},
@@ -774,7 +774,7 @@ function clipPhotos(prefix, n){
 var CLIPS = {
   camp:{
     title:'מחנה קיץ תשס״ח',
-    subtitle:'השיר המלא, עם תמונות מהמחנה',
+    subtitle:'',
     name:'קליפ המחנה',
     audio:'assets/camp-clip.mp3',
     photos:clipPhotos('camp', 12),
@@ -819,8 +819,8 @@ var TOPICS = [
        For "אמת וחובה" the original song itself waits behind the
        "נגנו את השיר" button, to play once the group has answered;
        the "אלפיות" question has no audio yet */
-    {title:'איזה שיר נהוג לאחל לעולות לסמינר כמיטב מסורת שרנסקי בשבת הראשונה?', detail:'רמז: ״אלפיות כדאי שתדעו…״ מי זוכרת את ההמשך? שירו את השיר כפי שאיחלו אותו לעולות בשבת הראשונה בסמינר.'},
-    {title:'מה מילות המקור לשיר ״לה לה לה א׳4… (אמת וחובה)״?', detail:'שחזרו את מילות המקור של השיר ושירו אותו יחד, שורה אחרי שורה. כל שורה שמשוחזרת נכון שווה נקודה. אחרי שתענו, נגנו את השיר המקורי ובדקו איך זה באמת הולך.', afterSong:'assets/emet-vehova.mp3', afterSongName:'אמת וחובה'}
+    {title:'איזה שיר נהוג לאחל לעולות לסמינר כמיטב מסורת שרנסקי בשבת הראשונה?', detail:'מי זוכרת את ההמשך? שירו את השיר כפי שאיחלו אותו לעולות בשבת הראשונה בסמינר.'},
+    {title:'מה מילות המקור לשיר ״לה לה לה א׳4…״?', detail:'שחזרו את מילות המקור של השיר ושירו אותו יחד, שורה אחרי שורה. כל שורה שמשוחזרת נכון שווה נקודה. אחרי שתענו, נגנו את השיר המקורי ובדקו איך זה באמת הולך.', afterSong:'assets/emet-vehova.mp3', afterSongName:'אמת וחובה'}
   ]},
   {name:'מושגים', color:'#4fd1c5', tasks:[
     {title:'הסבירו מושג מהסמינר — בלי לומר אותו', detail:'נציגת הקבוצה בוחרת מושג שרק מי שהייתה בשרנסקי מכירה, ומסבירה אותו בלי לומר את שמו. הקבוצה השנייה מנחשת.'},
