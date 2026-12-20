@@ -886,7 +886,7 @@ var TOPICS = [
   ]},
   {name:'שאלות', color:'#7dd87d', tasks:[
     {title:'באיזה חדר אכלנו את ארוחת הבוקר המשותפת בא׳?', detail:'שאלת זיכרון מהשנה הראשונה.', answer:'חדר מדעים'},
-    {title:'מה היה נושא קישוט הקיר בא׳?', detail:'הקישוט שהכנו בקבוצות — מי זוכרת מה היה הנושא?', clip:'kishut', clipAfter:true},
+    {title:'מה היה נושא קישוט הקיר בא׳?', detail:'הקישוט שהכנו בקבוצות — מי זוכרת מה היה הנושא?', answer:'״הוי עז כנמר, וקל כנשר, רץ כצבי, וגבור כארי״', answerPhoto:'assets/kishut-wall.jpg', clip:'kishut', clipAfter:true},
     {title:'למה משמשים טישויים?', detail:'בנוסף לשימושים הקבועים, כמובן…', answer:'הכנת כבשים'},
     {title:'הזיכרון הראשון', detail:'מה הדבר הראשון שאתן זוכרות מהיום הראשון בסמינר? כל חברה בקבוצה מוסיפה פרט אחד, בלי לחזור על פרט שכבר נאמר.'},
     {title:'המקום האהוב בסמינר', detail:'בחרו מקום אחד בסמינר והגנו עליו כמקום הכי אהוב, עם זיכרון אחד לפחות. הקבוצה השנייה יכולה לערער עם מקום וזיכרון משלה.'},
@@ -1452,6 +1452,8 @@ function showTask(topicIdx){
     pendingClip = CLIPS[task.clip]; clipNeedsReveal = true;
   }
 
+  /* answerPhoto: a photo that stays hidden until the answer is revealed */
+  pendingAnswerPhoto = (!task.photo && !task.video && task.answerPhoto) ? task.answerPhoto : null;
   if(answerText){
     answer.textContent = answerPrefix + answerText;
     revealBtn.hidden = false;
@@ -1472,8 +1474,13 @@ function showTask(topicIdx){
   renderScoreStrip();
   showScreen('task');
 }
+var pendingAnswerPhoto = null;
 revealBtn.addEventListener('click', function(){
   var shown = answer.classList.toggle('show');
+  if(pendingAnswerPhoto){
+    if(shown){ photo.src = pendingAnswerPhoto; photo.alt = 'תמונה מהארכיון'; photo.hidden = false; }
+    else { photo.hidden = true; photo.removeAttribute('src'); }
+  }
   revealBtn.textContent = shown ? 'הסתר תשובה' : 'הצג תשובה';
   /* only now, with the answer out, may a clip button that would give
      the answer away appear, and with its specific label */
@@ -1894,6 +1901,7 @@ function sanitizeTask(t){
   if(typeof t.video === 'string' && t.video) out.video = t.video;
   if(typeof t.clip === 'string' && CLIPS[t.clip]) out.clip = t.clip;
   if(t.captionAnswer) out.captionAnswer = true;
+  if(typeof t.answerPhoto === 'string' && t.answerPhoto) out.answerPhoto = t.answerPhoto;
   if(t.clipAfter) out.clipAfter = true;
   return out;
 }
