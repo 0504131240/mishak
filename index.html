@@ -67,7 +67,7 @@ body.spinning nav{pointer-events:none; opacity:.55}
 }
 .cta:hover{filter:brightness(1.07)}
 .collage{
-  display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin:40px auto 6px; max-width:1040px;
+  display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin:40px auto 6px; max-width:1240px;
 }
 .polaroid{
   background:var(--polaroid); padding:10px 10px 8px; border-radius:6px; box-shadow:var(--shadow);
@@ -79,7 +79,7 @@ body.spinning nav{pointer-events:none; opacity:.55}
    so they cannot give away the "which event is this photo from?" answer */
 .polaroid{padding-bottom:14px}
 figure{margin:0}
-@media (max-width:760px){.collage{grid-template-columns:repeat(2,1fr); gap:12px}}
+@media (max-width:760px){.collage{grid-template-columns:1fr; gap:16px}}
 
 .sec-head{text-align:center; margin:34px 0 24px}
 .sec-head h2{font-size:clamp(2rem,4.6vw,3.1rem); font-weight:900}
@@ -496,9 +496,9 @@ footer{text-align:center; color:var(--muted); padding:44px 20px 10px; font-size:
   <!-- opening -->
   <section class="screen active" id="screen-home">
     <header class="hero">
-      <div class="kicker">ערב מפגש בוגרות</div>
+      <div class="kicker">עבר · הווה · עתיד</div>
       <h1>חוזרות לשרנסקי</h1>
-      <p>משימות קבוצתיות, תחרות בין הקבוצות, שירים, הווי ותמונות מהארכיון — הכול מתחיל בסיבוב אחד של הגלגל.</p>
+      <p>א־ד 4, מאז ולתמיד</p>
       <button class="cta" id="startBtn" type="button">לסובב את הגלגל ←</button>
       <div class="collage" id="collage"></div>
     </header>
@@ -933,7 +933,9 @@ function polaroid(photo, i){
   return fig;
 }
 var collage = document.getElementById('collage');
-[0, 3, 6, 11].forEach(function(idx, i){ collage.appendChild(polaroid(PHOTOS[idx], i)); });
+['assets/cover-1.jpg','assets/cover-2.jpg','assets/cover-3.jpg'].forEach(function(src, i){
+  collage.appendChild(polaroid({src:src, caption:''}, i));
+});
 var galleryGrid = document.getElementById('galleryGrid');
 PHOTOS.forEach(function(photo, i){ galleryGrid.appendChild(polaroid(photo, i)); });
 
