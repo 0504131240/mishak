@@ -882,7 +882,11 @@ var TOPICS = [
     {title:'מה קורה בתמונה?', detail:'שחזרו מה קרה ברגע הצילום: איפה זה היה, מה עשיתן שם ומה קרה מיד אחר כך. מי שזוכרת פרט נוסף, מוסיפה.', photo:"assets/b4-1.jpg"},
     {title:'באיזו שנה בערך צולמה התמונה?', detail:'נחשו את השנה והאירוע לפי הבגדים, המקום והפרצופים — ואז בדקו בתשובה.', photo:'assets/mifgash2015-2.jpg', photoCaption:'מפגש 2015', captionAnswer:true, clip:'mifgash'},
     {title:'מצאו בתמונה…', detail:'המנחה מתארת דמות או פרט בתמונה בלי להצביע עליו — הקבוצה צריכה למצוא אותו ולהצביע עליו ראשונה.', photo:'assets/kfar-pines-1.jpg', clip:'kfar'},
-    {title:'שחזרו את התמונה', detail:'העמידו את עצמכן כמו בתמונה — אותן תנוחות ואותם חיוכים. התמונה המשוחזרת תהיה המזכרת מהערב.', photo:"assets/g4-2.jpg"}
+    {title:'שחזרו את התמונה', detail:'העמידו את עצמכן כמו בתמונה — אותן תנוחות ואותם חיוכים. התמונה המשוחזרת תהיה המזכרת מהערב.', photo:"assets/g4-2.jpg"},
+    {title:'זהו את הדמויות', detail:'תנו כמה שיותר מידע על התמונה: המקום, האירוע, סיפורים מיוחדים וכל פרט שאתן זוכרות. מידע מתאים מזכה ב־3 נקודות, ולאחר מכן הקבוצות האחרות יכולות להוסיף מידע נוסף ולזכות בנקודה.', photo:'assets/ident-1.jpg'},
+    {title:'זהו את הדמויות', detail:'תנו כמה שיותר מידע על התמונה: המקום, האירוע, סיפורים מיוחדים וכל פרט שאתן זוכרות. מידע מתאים מזכה ב־3 נקודות, ולאחר מכן הקבוצות האחרות יכולות להוסיף מידע נוסף ולזכות בנקודה.', photo:'assets/ident-2.jpg'},
+    {title:'זהו את הדמויות', detail:'תנו כמה שיותר מידע על התמונה: המקום, האירוע, סיפורים מיוחדים וכל פרט שאתן זוכרות. מידע מתאים מזכה ב־3 נקודות, ולאחר מכן הקבוצות האחרות יכולות להוסיף מידע נוסף ולזכות בנקודה.', photo:'assets/ident-3.jpg'},
+    {title:'זהו את הדמויות', detail:'תנו כמה שיותר מידע על התמונה: המקום, האירוע, סיפורים מיוחדים וכל פרט שאתן זוכרות. מידע מתאים מזכה ב־3 נקודות, ולאחר מכן הקבוצות האחרות יכולות להוסיף מידע נוסף ולזכות בנקודה.', photo:'assets/ident-4.jpg', clip:'shabatia', clipAfter:true}
   ]}
 ];
 
@@ -1408,7 +1412,9 @@ function showTask(topicIdx){
     if(task.captionAnswer && !task.answer) answerText = task.photoCaption;
     if(task.clip){
       pendingClip = CLIPS[task.clip];
-      clipNeedsReveal = !!task.captionAnswer;
+      /* clipAfter: the clip waits for the scoring screen, after the
+         groups have told what they know about the photo */
+      clipNeedsReveal = !!task.captionAnswer || !!task.clipAfter;
     }
   }
   if(task.video){
@@ -1832,6 +1838,11 @@ function sanitizeTask(t){
   if(typeof t.photoCaption === 'string' && t.photoCaption) out.photoCaption = t.photoCaption;
   if(typeof t.afterSong === 'string' && t.afterSong) out.afterSong = t.afterSong;
   if(typeof t.afterSongName === 'string' && t.afterSongName) out.afterSongName = t.afterSongName;
+  if(typeof t.song === 'number' && t.song >= 0 && t.song < SONGS.length) out.song = t.song;
+  if(typeof t.video === 'string' && t.video) out.video = t.video;
+  if(typeof t.clip === 'string' && CLIPS[t.clip]) out.clip = t.clip;
+  if(t.captionAnswer) out.captionAnswer = true;
+  if(t.clipAfter) out.clipAfter = true;
   return out;
 }
 function snapshotTopics(){
