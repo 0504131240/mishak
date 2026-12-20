@@ -537,6 +537,7 @@ footer{text-align:center; color:var(--muted); padding:44px 20px 10px; font-size:
       <h3 id="missionTitle" tabindex="-1">המשימה</h3>
       <p class="detail" id="missionDetail"></p>
       <img class="task-photo" id="missionPhoto" alt="" hidden>
+      <video class="task-photo" id="missionVideo" controls playsinline hidden></video>
       <div class="player" id="songPlayer" hidden>
         <button class="play-btn" id="playBtn" type="button" aria-label="השמעת הקטע">
           <svg id="iconPlay" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
@@ -690,6 +691,7 @@ footer{text-align:center; color:var(--muted); padding:44px 20px 10px; font-size:
   <div class="clip-stage" id="clipStage">
     <div class="clip-slide" id="clipSlideA"><img alt="תמונה מהארכיון"></div>
     <div class="clip-slide" id="clipSlideB"><img alt="תמונה מהארכיון"></div>
+    <video id="clipVideo" playsinline hidden style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"></video>
   </div>
   <div class="clip-shade" aria-hidden="true"></div>
   <div class="clip-head">
@@ -780,6 +782,12 @@ var CLIPS = {
     photos:clipPhotos('camp', 12),
     slideMs:4000
   },
+  yomg:{
+    title:'יום ג׳ נושא, בוקר',
+    subtitle:'',
+    name:'קליפ יום ג׳',
+    video:'assets/yomg-clip.mp4'
+  },
   shabatia:{
     title:'שבתיה תשס״ח',
     subtitle:'עוד תמונות מהשבתיה, עם מוזיקת רקע',
@@ -808,11 +816,11 @@ var CLIPS = {
 
 var TOPICS = [
   {name:'שיר', color:'#ffb454', tasks:[
-    {title:'לשחזר כמה שיותר מילים בשיר', detail:'השמיעו את הפלייבק מהנגן — רק הליווי, בלי המילים. הקבוצה מזהה את השיר ומשחזרת כמה שיותר מילים ממנו. כל שורה נכונה שווה נקודה.', audio:'random'},
-    {title:'זהו את השיר', detail:'השמיעו את הפלייבק: מאיזה שיר או דיסק הוא לקוח? מי שמזהה ראשונה ושרה את הפתיחה, מרוויחה.', audio:'random'},
-    {title:'המשיכו מהמקום שעצר', detail:'השמיעו את הקטע ועצרו אותו באמצע שורה. הקבוצה ממשיכה לשיר בדיוק מהמקום שבו עצרתם — ומי שממשיכה גם לשורה הבאה, מרוויחה יותר.', audio:'random'},
-    {title:'מה השורה הבאה?', detail:'השמיעו חלק מהקטע ועצרו לפני שורה מוכרת. הקבוצה אומרת או שרה את השורה הבאה, ואז ממשיכים להשמיע ובודקים.', audio:'random'},
-    {title:'מאיזה אירוע השיר?', detail:'השמיעו את הקטע: לאיזה אירוע או תקופה בסמינר הוא שייך? נחשו וספרו מה אתן זוכרות ממנו, ואז בדקו בתשובה.', audio:'random'},
+    {title:'לשחזר כמה שיותר מילים בשיר', detail:'השמיעו את הפלייבק מהנגן — רק הליווי, בלי המילים. הקבוצה מזהה את השיר ומשחזרת כמה שיותר מילים ממנו. כל שורה נכונה שווה נקודה.', song:0},
+    {title:'זהו את השיר', detail:'השמיעו את הפלייבק: מאיזה שיר או דיסק הוא לקוח? מי שמזהה ראשונה ושרה את הפתיחה, מרוויחה.', song:1},
+    {title:'המשיכו מהמקום שעצר', detail:'השמיעו את הפלייבק, הקבוצה הראשונה שמזהה את השיר מקבלת 2 נקודות. והקבוצה שמשחזרת כמה שיותר מילים מהשיר מקבלת 2 נקודות נוספות.', song:4},
+    {title:'מה השורה הבאה?', detail:'השמיעו חלק מהקטע ועצרו לפני שורה מוכרת. הקבוצה אומרת או שרה את השורה הבאה, ואז ממשיכים להשמיע ובודקים.', song:3},
+    {title:'מאיזה אירוע השיר?', detail:'השמיעו את הקטע: לאיזה אירוע או תקופה בסמינר הוא שייך? נחשו וספרו מה אתן זוכרות ממנו, ואז בדקו בתשובה.', song:2},
     /* the two song questions from the original plan: no playback and
        no set answer — the answers are not in the plan, so the group
        reconstructs them from memory and the host judges and scores.
@@ -832,7 +840,7 @@ var TOPICS = [
     {title:'שרשרת אסוציאציות', detail:'מילה אחת בכל פעם: כל חברה בקבוצה מוסיפה מילה שמקרבת למושג מהסמינר, עד שהקבוצה השנייה מנחשת. אסור לומר חלק מהמושג עצמו.'}
   ]},
   {name:'אנשים', color:'#ff7d9c', tasks:[
-    {title:'מי בתמונה?', detail:'כמה שמות אתן מצליחות לזהות בתמונה מהארכיון? כל שם נכון — נקודה.', photo:'random'},
+    {title:'מי בתמונה?', detail:'כמה שמות אתן מצליחות לזהות בתמונה מהארכיון? כל שם נכון — נקודה.', photo:'assets/mifgash2015-1.jpg'},
     {title:'סיפור על מורה אחת', detail:'בחרו מורה מהסמינר וספרו עליה סיפור אחד שכולן יזכרו. הקבוצה השנייה מוסיפה פרט שהושמט.'},
     {title:'מי אמרה את זה?', detail:'הקבוצה מצטטת משפט מפורסם של אחת המורות — מי מזהה ראשונה מי אמרה אותו?'},
     {title:'חקו מורה — בלי לומר את שמה', detail:'משפט אופייני, מחווה או הרגל שכולן זוכרות: נציגת הקבוצה מחקה מורה מהסמינר, והקבוצה השנייה מנחשת מי זו.'},
@@ -841,7 +849,7 @@ var TOPICS = [
     {title:'ברכה לחברה שלא כאן', detail:'בחרו חברה שלא הגיעה הערב, ספרו עליה זיכרון אחד מהסמינר ונסחו לה ברכה קצרה מהמפגש.'}
   ]},
   {name:'הוואי', color:'#b388ff', tasks:[
-    {title:'קטע לדוגמה: כותל', detail:'מה היה נושא התעמולה, ובאיזו קבוצה היינו?', answer:'יום ג׳ נושא, בוקר'},
+    {title:'מה היה נושא התעמולה ובאיזו קבוצה היינו?', detail:'צפו בסרטון ונחשו: מה היה נושא התעמולה, ובאיזו קבוצה היינו?', answer:'יום ג׳ נושא, בוקר', video:'assets/yomg-main.mp4', clip:'yomg'},
     {title:'שבתיה ג׳: "לדוד משה הייתה כבשה"', detail:'זוכרות את ההסרטות משבתיה ג׳ — "לדוד משה הייתה כבשה" והצב? שחזרו קטע אחד מול כולן.', photo:'assets/g4-1.jpg', photoCaption:"שבתיה ג'4"},
     {title:'שחזרו קטע הווי', detail:'בחרו קטע מהתעמולות ושחזרו אותו כמו אז — תלבושות מאולתרות מותרות ומומלצות.'},
     {title:'תעמולה חדשה', detail:'המנחה נותנת נושא, והקבוצה ממציאה סיסמת תעמולה עם תנועה מלווה ומציגה אותה כמו אז. יש דקה להתכונן.', timer:true},
@@ -869,12 +877,12 @@ var TOPICS = [
   ]},
   {name:'תמונות', color:'#64b5f6', tasks:[
     {title:'איפה התמונה צולמה?', detail:'תמונה מא׳4 — איפה זה היה?', photo:'assets/a4.jpg', photoCaption:"א'4", answer:'בבית אבות / בנמל יפו'},
-    {title:'מאיזה אירוע התמונה?', detail:'תמונה מהארכיון — שבתיה? מחנה? מפגש? נחשו את האירוע והשנה.', photo:'randomCaption'},
-    {title:'מי חסרה בתמונה?', detail:'מי מהחברות לא מופיעה בתמונה — ואיפה היא הייתה באותו רגע? כל ניחוש עם סיפור מזכה בנקודות.', photo:'random'},
-    {title:'מה קורה בתמונה?', detail:'שחזרו מה קרה ברגע הצילום: איפה זה היה, מה עשיתן שם ומה קרה מיד אחר כך. מי שזוכרת פרט נוסף, מוסיפה.', photo:'random'},
-    {title:'באיזו שנה בערך צולמה התמונה?', detail:'נחשו את השנה והאירוע לפי הבגדים, המקום והפרצופים — ואז בדקו בתשובה.', photo:'randomCaption'},
-    {title:'מצאו בתמונה…', detail:'המנחה מתארת דמות או פרט בתמונה בלי להצביע עליו — הקבוצה צריכה למצוא אותו ולהצביע עליו ראשונה.', photo:'random'},
-    {title:'שחזרו את התמונה', detail:'העמידו את עצמכן כמו בתמונה — אותן תנוחות ואותם חיוכים. התמונה המשוחזרת תהיה המזכרת מהערב.', photo:'random'}
+    {title:'מאיזה אירוע התמונה?', detail:'תמונה מהארכיון — שבתיה? מחנה? מפגש? נחשו את האירוע והשנה.', photo:'assets/shabatia68-1.jpg', photoCaption:'שבתיה תשס"ח', captionAnswer:true, clip:'shabatia'},
+    {title:'מי חסרה בתמונה?', detail:'מי מהחברות לא מופיעה בתמונה — ואיפה היא הייתה באותו רגע? כל ניחוש עם סיפור מזכה בנקודות.', photo:'assets/machane68-1.jpg'},
+    {title:'מה קורה בתמונה?', detail:'שחזרו מה קרה ברגע הצילום: איפה זה היה, מה עשיתן שם ומה קרה מיד אחר כך. מי שזוכרת פרט נוסף, מוסיפה.', photo:"assets/b4-1.jpg"},
+    {title:'באיזו שנה בערך צולמה התמונה?', detail:'נחשו את השנה והאירוע לפי הבגדים, המקום והפרצופים — ואז בדקו בתשובה.', photo:'assets/mifgash2015-2.jpg', photoCaption:'מפגש 2015', captionAnswer:true, clip:'mifgash'},
+    {title:'מצאו בתמונה…', detail:'המנחה מתארת דמות או פרט בתמונה בלי להצביע עליו — הקבוצה צריכה למצוא אותו ולהצביע עליו ראשונה.', photo:'assets/kfar-pines-1.jpg', clip:'kfar'},
+    {title:'שחזרו את התמונה', detail:'העמידו את עצמכן כמו בתמונה — אותן תנוחות ואותם חיוכים. התמונה המשוחזרת תהיה המזכרת מהערב.', photo:"assets/g4-2.jpg"}
   ]}
 ];
 
@@ -1314,6 +1322,7 @@ var tag = document.getElementById('missionTag'),
     title = document.getElementById('missionTitle'),
     detail = document.getElementById('missionDetail'),
     photo = document.getElementById('missionPhoto'),
+    taskVideo = document.getElementById('missionVideo'),
     answer = document.getElementById('missionAnswer'),
     revealBtn = document.getElementById('revealBtn'),
     nextBtn = document.getElementById('nextBtn'),
@@ -1335,6 +1344,7 @@ function showTask(topicIdx){
   var answerText = task.answer || '';
   var answerPrefix = 'התשובה: ';
   photo.hidden = true; photo.removeAttribute('src');
+  taskVideo.pause(); taskVideo.hidden = true; taskVideo.removeAttribute('src');
   playbackPlayer.hide();
   /* the original recording belongs to one song task only, and only
      after its answer is revealed; reset it for every task */
@@ -1347,10 +1357,10 @@ function showTask(topicIdx){
   clipNeedsReveal = false;
   clipPlayed = false;
   updateClipButtons(false);
-  if(task.audio === 'random'){
-    /* a fresh playback clip for every song task, without repeats; its
-       name is the answer and stays hidden until the host reveals it */
-    var song = drawSong();
+  if(task.song != null){
+    /* every song task has its own predetermined clip; its name is
+       the answer and stays hidden until the host reveals it */
+    var song = SONGS[task.song];
     playbackPlayer.load(song.src, true);
     /* the same passage in the original recording, words included,
        waits behind the reveal (see updateOrigPlayer) */
@@ -1393,6 +1403,15 @@ function showTask(topicIdx){
        will not serve the same photo again in this cycle */
     markPhotoUsed(task.photo);
     photo.src = task.photo; photo.alt = 'תמונה מהארכיון'; photo.hidden = false;
+    if(task.captionAnswer && !task.answer) answerText = task.photoCaption;
+    if(task.clip){
+      pendingClip = CLIPS[task.clip];
+      clipNeedsReveal = !!task.captionAnswer;
+    }
+  }
+  if(task.video){
+    taskVideo.src = task.video; taskVideo.hidden = false;
+    if(task.clip && !pendingClip){ pendingClip = CLIPS[task.clip]; clipNeedsReveal = true; }
   }
 
   if(answerText){
@@ -1464,7 +1483,8 @@ var taskClipBtn = document.getElementById('taskClipBtn'),
     clipNow = document.getElementById('clipNow'),
     clipTotal = document.getElementById('clipTotal'),
     clipCount = document.getElementById('clipCount'),
-    clipPauseBtn = document.getElementById('clipPauseBtn');
+    clipPauseBtn = document.getElementById('clipPauseBtn'),
+    clipVideo = document.getElementById('clipVideo');
 var clipSlide = 0, clipFront = 0, clipTimer = null;
 
 function clipBtnLabel(specific){
@@ -1481,8 +1501,15 @@ function updateClipButtons(answerShown){
   awardClipBtn.hidden = !pendingClip;
   awardClipBtn.textContent = clipBtnLabel(true);
 }
+function clipMedia(){ return (activeClip && activeClip.video) ? clipVideo : clipAudio; }
 function preloadClip(){
   if(!pendingClip) return;
+  if(pendingClip.video){
+    if(clipVideo.getAttribute('src') !== pendingClip.video){
+      clipVideo.src = pendingClip.video; clipVideo.preload = 'auto'; clipVideo.load();
+    }
+    return;
+  }
   if(!pendingClip.preloaded){
     pendingClip.preloaded = true;
     pendingClip.photos.forEach(function(src){ var im = new Image(); im.src = src; });
@@ -1514,11 +1541,11 @@ function showClipSlide(idx){
   clipCount.textContent = 'תמונה ' + (clipSlide + 1) + ' מתוך ' + photos.length;
 }
 function drawClipProgress(){
-  var dur = clipAudio.duration, now = clipAudio.currentTime || 0;
+  var m = clipMedia(), dur = m.duration, now = m.currentTime || 0;
   clipProgressFill.style.width = (dur && isFinite(dur) ? (now / dur * 100) : 0) + '%';
   clipNow.textContent = fmtTime(now);
   if(dur && isFinite(dur)) clipTotal.textContent = fmtTime(dur);
-  clipPauseBtn.textContent = (clipAudio.paused || clipAudio.ended) ? 'המשך' : 'השהיה';
+  clipPauseBtn.textContent = (m.paused || m.ended) ? 'המשך' : 'השהיה';
 }
 function startClipTimer(){
   stopClipTimer();
@@ -1530,6 +1557,7 @@ function stopClipTimer(){
 function stopClip(){
   stopClipTimer();
   if(!clipAudio.paused) clipAudio.pause();
+  if(!clipVideo.paused) clipVideo.pause();
 }
 function startClip(fromAward){
   if(!pendingClip) return;
@@ -1542,7 +1570,9 @@ function startClip(fromAward){
   document.getElementById('clipSubtitle').textContent = activeClip.subtitle;
   document.getElementById('screen-clip').setAttribute('aria-label', activeClip.name);
   clipDots.innerHTML = '';
-  activeClip.photos.forEach(function(){ clipDots.appendChild(document.createElement('i')); });
+  (activeClip.photos || []).forEach(function(){ clipDots.appendChild(document.createElement('i')); });
+  clipVideo.hidden = !activeClip.video;
+  clipSlides.forEach(function(slide){ slide.style.display = activeClip.video ? 'none' : ''; });
   showScreen('clip');
   /* first photo appears at once, then they crossfade every few seconds
      and loop until the music ends or the host skips */
@@ -1552,11 +1582,13 @@ function startClip(fromAward){
     im.classList.remove('kb-a', 'kb-b'); im.removeAttribute('src');
   });
   clipFront = 1; /* so showClipSlide brings in the first layer */
-  showClipSlide(0);
-  clipAudio.currentTime = 0;
-  var p = clipAudio.play();
+  var media = clipMedia();
+  if(activeClip.video){ clipCount.textContent = ''; }
+  else showClipSlide(0);
+  media.currentTime = 0;
+  var p = media.play();
   if(p && p.catch) p.catch(function(){ drawClipProgress(); });
-  startClipTimer();
+  if(!activeClip.video) startClipTimer();
   drawClipProgress();
   updateClipButtons(true);
 }
@@ -1581,13 +1613,14 @@ document.getElementById('clipBackBtn').addEventListener('click', function(){
   else showScreen('task');
 });
 clipPauseBtn.addEventListener('click', function(){
-  if(clipAudio.paused || clipAudio.ended){
-    if(clipAudio.ended){ clipAudio.currentTime = 0; showClipSlide(0); }
-    var p = clipAudio.play();
+  var media = clipMedia();
+  if(media.paused || media.ended){
+    if(media.ended){ media.currentTime = 0; if(!activeClip.video) showClipSlide(0); }
+    var p = media.play();
     if(p && p.catch) p.catch(function(){});
-    startClipTimer();
+    if(!activeClip.video) startClipTimer();
   } else {
-    clipAudio.pause();
+    media.pause();
     stopClipTimer();
   }
   drawClipProgress();
@@ -1597,6 +1630,13 @@ clipAudio.addEventListener('loadedmetadata', drawClipProgress);
 clipAudio.addEventListener('play', drawClipProgress);
 clipAudio.addEventListener('pause', drawClipProgress);
 clipAudio.addEventListener('ended', function(){
+  drawClipProgress();
+  if(currentScreen === 'clip') finishClip();
+});
+['timeupdate','loadedmetadata','play','pause'].forEach(function(ev){
+  clipVideo.addEventListener(ev, drawClipProgress);
+});
+clipVideo.addEventListener('ended', function(){
   drawClipProgress();
   if(currentScreen === 'clip') finishClip();
 });
@@ -1768,7 +1808,7 @@ drawTimer();
    code on GitHub, and reset restores the original 49 tasks.
    Reached from the discreet button on the opening screen or with
    ?edit=1 — deliberately not in the game navigation. */
-var TASKS_STORAGE_KEY = 'sharansky-game-tasks-v1';
+var TASKS_STORAGE_KEY = 'sharansky-game-tasks-v2';
 var storageOk = true;
 
 function sanitizeTask(t){
