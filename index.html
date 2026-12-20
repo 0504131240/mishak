@@ -1934,24 +1934,81 @@ function refreshIoText(){
 function taskBadges(task){
   var badges = [];
   if(task.answer) badges.push({text:'תשובה', has:true});
-  else if(task.audio === 'random') badges.push({text:'תשובה: שם השיר', has:true});
+  else if(task.song != null) badges.push({text:'תשובה: שם השיר', has:true});
   else if(task.photo === 'randomCaption') badges.push({text:'תשובה: כיתוב התמונה', has:true});
   else badges.push({text:'בלי תשובה', has:false});
   if(task.timerSeconds > 0) badges.push({text:'טיימר ' + task.timerSeconds + ' שנ׳', has:true});
-  if(task.audio === 'random') badges.push({text:'פלייבק שיר', has:false});
+  if(task.song != null) badges.push({text:'פלייבק: ' + SONGS[task.song].name, has:false});
+  if(task.video) badges.push({text:'סרטון', has:false});
+  if(task.clip) badges.push({text:'קליפ', has:false});
   if(task.afterSong) badges.push({text:'שיר אחרי התשובה', has:false});
   if(task.photo) badges.push({text:'תמונה', has:false});
   return badges;
 }
 function mediaNote(task){
-  if(task.audio === 'random') return '🎵 למשימה מצורף פלייבק שיר אקראי בלי מילים, והשיר המקורי עם המילים מופיע אחרי חשיפת התשובה.';
+  if(task.song != null) return '🎵 השיר הקבוע למשימה: ' + SONGS[task.song].name + '. אפשר להאזין כאן לפלייבק ולמקור.';
   if(task.afterSong) return '🎵 למשימה מצורף השיר ״' + (task.afterSongName || '') + '״, שמתנגן אחרי שהקבוצה עונה.';
-  if(task.photo === 'random' || task.photo === 'randomCaption') return '📷 למשימה מצורפת תמונה אקראית מהארכיון.';
-  if(task.photo) return '📷 למשימה מצורפת תמונה קבועה מהארכיון.';
+  if(task.video) return '🎬 למשימה מצורף סרטון, ואחריו קליפ.';
+  if(task.photo) return '📷 התמונה הקבועה למשימה מוצגת כאן.';
   return '';
 }
+function mediaPreview(task){
+  var wrap = document.createElement('div');
+  wrap.className = 'editor-media-preview';
+  function label(text){
+    var p = document.createElement('p');
+    p.className = 'hint'; p.textContent = text;
+    wrap.appendChild(p);
+  }
+  function audio(src, text){
+    label(text);
+    var a = document.createElement('audio');
+    a.controls = true; a.preload = 'none'; a.src = src;
+    a.style.width = '100%';
+    wrap.appendChild(a);
+  }
+  function video(src, text){
+    label(text);
+    var v = document.createElement('video');
+    v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = src;
+    v.style.width = '100%'; v.style.borderRadius = '12px';
+    wrap.appendChild(v);
+  }
+  if(task.song != null){
+    audio(SONGS[task.song].src, '▶ פלייבק בלי מילים — ' + SONGS[task.song].name);
+    audio(SONGS[task.song].orig, '▶ השיר המקורי עם המילים');
+    if(SONGS[task.song].clip) clipPreview(CLIPS[SONGS[task.song].clip]);
+  }
+  if(task.afterSong) audio(task.afterSong, '▶ השיר שיתנגן אחרי התשובה — ' + (task.afterSongName || ''));
+  if(task.video) video(task.video, '▶ הסרטון של המשימה');
+  if(task.photo){
+    label('התמונה של המשימה' + (task.photoCaption ? ' — ' + task.photoCaption : ''));
+    var img = document.createElement('img');
+    img.src = task.photo; img.alt = 'תמונת המשימה';
+    img.style.width = '100%'; img.style.borderRadius = '12px';
+    wrap.appendChild(img);
+  }
+  if(task.clip) clipPreview(CLIPS[task.clip]);
+  function clipPreview(clip){
+    if(!clip) return;
+    if(clip.video){ video(clip.video, '▶ הקליפ שיופיע אחרי המשימה — ' + clip.title); return; }
+    label('▶ הקליפ שיופיע אחרי המשימה — ' + clip.title + ' (' + clip.photos.length + ' תמונות עם מוזיקת רקע)');
+    audio(clip.audio, 'מוזיקת הרקע של הקליפ');
+    var strip = document.createElement('div');
+    strip.style.display = 'flex'; strip.style.gap = '6px';
+    strip.style.overflowX = 'auto'; strip.style.padding = '4px 0';
+    clip.photos.forEach(function(src){
+      var im = document.createElement('img');
+      im.src = src; im.alt = '';
+      im.style.height = '72px'; im.style.borderRadius = '8px'; im.style.flex = '0 0 auto';
+      strip.appendChild(im);
+    });
+    wrap.appendChild(strip);
+  }
+  return wrap.children.length ? wrap : null;
+}
 function answerHint(task){
-  if(task.audio === 'random') return 'ריק = שם השיר שהוגרל יוצג כתשובה. אם תכתבו כאן תשובה, היא תוצג במקומו.';
+  if(task.song != null) return 'ריק = שם השיר הקבוע יוצג כתשובה. אם תכתבו כאן תשובה, היא תוצג במקומו.';
   if(task.photo === 'randomCaption') return 'ריק = כיתוב התמונה שהוגרלה יוצג כתשובה. אם תכתבו כאן תשובה, היא תוצג במקומו.';
   return 'ריק = אין תשובה מוגדרת, משימה פתוחה שהמנחה שופטת.';
 }
@@ -2142,6 +2199,8 @@ function renderEditor(openKey){
         noteEl.textContent = note;
         body.appendChild(noteEl);
       }
+      var preview = mediaPreview(task);
+      if(preview) body.appendChild(preview);
 
       var actions = document.createElement('div');
       actions.className = 'editor-task-actions';
