@@ -810,6 +810,12 @@ var CLIPS = {
     name:'קליפ התעמולה',
     video:'assets/tamula-clip.mp4'
   },
+  kishut:{
+    title:'קישוט הקיר בא׳',
+    subtitle:'',
+    name:'קליפ מהכיתה',
+    video:'assets/kishut-clip.mp4'
+  },
   a4:{
     title:'א׳4 · בבית האבות',
     subtitle:'עוד תמונות מהביקור, עם מוזיקת רקע',
@@ -873,7 +879,7 @@ var TOPICS = [
   ]},
   {name:'שאלות', color:'#7dd87d', tasks:[
     {title:'באיזה חדר אכלנו את ארוחת הבוקר המשותפת בא׳?', detail:'שאלת זיכרון מהשנה הראשונה.', answer:'חדר מדעים'},
-    {title:'מה היה נושא קישוט הקיר בא׳?', detail:'הקישוט שהכנו בקבוצות — מי זוכרת מה היה הנושא?'},
+    {title:'מה היה נושא קישוט הקיר בא׳?', detail:'הקישוט שהכנו בקבוצות — מי זוכרת מה היה הנושא?', clip:'kishut', clipAfter:true},
     {title:'למה משמשים טישויים?', detail:'בנוסף לשימושים הקבועים, כמובן…', answer:'הכנת כבשים'},
     {title:'הזיכרון הראשון', detail:'מה הדבר הראשון שאתן זוכרות מהיום הראשון בסמינר? כל חברה בקבוצה מוסיפה פרט אחד, בלי לחזור על פרט שכבר נאמר.'},
     {title:'המקום האהוב בסמינר', detail:'בחרו מקום אחד בסמינר והגנו עליו כמקום הכי אהוב, עם זיכרון אחד לפחות. הקבוצה השנייה יכולה לערער עם מקום וזיכרון משלה.'},
@@ -1434,6 +1440,11 @@ function showTask(topicIdx){
   if(task.video){
     taskVideo.src = task.video; taskVideo.hidden = false;
     if(task.clip && !pendingClip){ pendingClip = CLIPS[task.clip]; clipNeedsReveal = true; }
+  }
+  /* a task with neither photo nor video can still carry a clip: it
+     waits for the scoring screen, after the groups have answered */
+  if(task.clip && !pendingClip && CLIPS[task.clip]){
+    pendingClip = CLIPS[task.clip]; clipNeedsReveal = true;
   }
 
   if(answerText){
