@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפגש בוגרות שרנסקי — משחק הגלגל</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#2a1830; --bg2:#3a2142; --card:#3f2749; --card2:#4a2f55;
+  --ink:#fdf6ec; --muted:#e3cfe0; --line:rgba(253,246,236,.18);
+  --accent:#ffb454; --accent-ink:#3a1f00; --pink:#ff7d9c; --teal:#4fd1c5;
+  --polaroid:#fffaf0; --polaroid-ink:#4a3350;
+  --shadow:0 18px 44px rgba(0,0,0,.45);
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f7e8d8; --bg2:#f3dcc4; --card:#fffaf0; --card2:#fdf1de;
+    --ink:#3c2140; --muted:#7a5a74; --line:rgba(60,33,64,.16);
+    --accent:#e07b1f; --accent-ink:#fffaf0; --pink:#d94f70; --teal:#0e8a7d;
+    --shadow:0 18px 40px rgba(120,70,20,.22);
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:radial-gradient(1200px 700px at 85% -10%, var(--bg2), var(--bg) 60%);
+  color:var(--ink); font-family:"Heebo",system-ui,sans-serif; line-height:1.55;
+  min-height:100dvh;
+}
+h1,h2,h3{font-family:"Frank Ruhl Libre",serif; margin:0}
+img{display:block; max-width:100%}
+img[hidden]{display:none}
+button{font-family:inherit; cursor:pointer}
+.wrap{max-width:1180px; margin:0 auto; padding:0 20px calc(40px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+
+nav{
+  position:sticky; top:0; z-index:40; display:flex; gap:8px; flex-wrap:wrap; justify-content:center;
+  padding:12px 16px; backdrop-filter:blur(10px);
+  background:color-mix(in srgb, var(--bg) 82%, transparent); border-bottom:1px solid var(--line);
+}
+nav button{
+  color:var(--ink); background:transparent; font-weight:700; font-size:1.02rem;
+  padding:9px 18px; border:1.5px solid var(--line); border-radius:999px; min-height:40px;
+}
+nav button:hover{border-color:var(--accent); color:var(--accent)}
+nav button[aria-current="page"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+body.immersive nav{display:none}
+body.spinning nav{pointer-events:none; opacity:.55}
+
+/* one screen at a time — upcoming tasks are never visible by scrolling */
+.screen{display:none}
+.screen.active{display:block; animation:screenIn .3s ease}
+@keyframes screenIn{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+@media (prefers-reduced-motion: reduce){.screen.active{animation:none}}
+
+.hero{padding:44px 0 20px; text-align:center}
+.hero .kicker{font-weight:800; letter-spacing:.14em; color:var(--accent); font-size:1rem}
+.hero h1{font-size:clamp(2.6rem,7vw,4.8rem); font-weight:900; line-height:1.08; margin:10px 0 12px}
+.hero p{font-size:clamp(1.1rem,2.4vw,1.45rem); color:var(--muted); max-width:720px; margin:0 auto 26px}
+.cta{
+  display:inline-flex; align-items:center; gap:10px; background:var(--accent); color:var(--accent-ink);
+  font-weight:800; font-size:1.25rem; border:none; padding:15px 36px; border-radius:999px;
+  box-shadow:var(--shadow); min-height:56px;
+}
+.cta:hover{filter:brightness(1.07)}
+.collage{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin:40px auto 6px; max-width:1040px;
+}
+.polaroid{
+  background:var(--polaroid); padding:10px 10px 8px; border-radius:6px; box-shadow:var(--shadow);
+  transform:rotate(var(--tilt,0deg)); transition:transform .25s ease;
+}
+.polaroid:hover{transform:rotate(0deg) scale(1.03); z-index:2}
+.polaroid img{width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:3px}
+/* captions are intentionally not rendered under gallery/collage photos,
+   so they cannot give away the "which event is this photo from?" answer */
+.polaroid{padding-bottom:14px}
+figure{margin:0}
+@media (max-width:760px){.collage{grid-template-columns:repeat(2,1fr); gap:12px}}
+
+.sec-head{text-align:center; margin:34px 0 24px}
+.sec-head h2{font-size:clamp(2rem,4.6vw,3.1rem); font-weight:900}
+.sec-head p{color:var(--muted); font-size:1.15rem; margin:8px auto 0; max-width:640px}
+.sec-head h2:focus{outline:none}
+
+.btn{
+  border:1.5px solid var(--line); background:transparent; color:var(--ink); font-weight:800;
+  font-size:1.05rem; padding:12px 22px; border-radius:999px; min-height:48px;
+}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.btn.primary:hover{color:var(--accent-ink); filter:brightness(1.07)}
+.btn.big{font-size:1.2rem; padding:15px 34px; min-height:58px}
+
+/* wheel screen */
+.wheel-stage{display:flex; flex-direction:column; align-items:center}
+.wheel-box{position:relative; width:min(520px,92vw); aspect-ratio:1}
+.wheel-box svg{width:100%; height:100%; filter:drop-shadow(0 22px 34px rgba(0,0,0,.4))}
+#wheel{transition:transform 5.2s cubic-bezier(.12,.8,.08,1); transform-origin:50% 50%}
+@media (prefers-reduced-motion: reduce){#wheel{transition-duration:.6s}}
+.pointer{
+  position:absolute; top:-6px; left:50%; transform:translateX(-50%); z-index:3;
+  width:0; height:0; border-left:20px solid transparent; border-right:20px solid transparent;
+  border-top:34px solid var(--accent); filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));
+}
+.hub{
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:3;
+  width:104px; height:104px; border-radius:50%; border:5px solid var(--polaroid);
+  background:var(--accent); color:var(--accent-ink); font-weight:900; font-size:1.3rem;
+  box-shadow:var(--shadow); line-height:1.15;
+}
+.hub:disabled{opacity:.65; cursor:wait}
+.hub:hover:not(:disabled){filter:brightness(1.08)}
+.spin-hint{text-align:center; color:var(--muted); font-weight:700; margin-top:16px; font-size:1.05rem}
+.topics{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:8px}
+.topics-label{text-align:center; color:var(--muted); font-weight:700; margin:26px 0 12px}
+.topics button{
+  border:none; font-weight:900; font-size:1.05rem; padding:11px 24px; border-radius:999px;
+  color:#2a1830; min-height:46px; box-shadow:0 8px 18px rgba(0,0,0,.25);
+}
+.topics button:hover{filter:brightness(1.08)}
+
+/* task screen (full screen, one task only) */
+.task-screen{min-height:100dvh; display:none; flex-direction:column; padding:22px 0 10px}
+.task-screen.active{display:flex}
+.score-strip{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:20px}
+.score-strip span{
+  border:1.5px solid var(--line); border-radius:999px; padding:5px 16px;
+  font-weight:800; font-size:.98rem; color:var(--muted);
+}
+.score-strip b{color:var(--ink)}
+.mission{
+  background:var(--card); border:1px solid var(--line); border-radius:24px; padding:34px;
+  box-shadow:var(--shadow); width:100%; max-width:880px; margin:0 auto;
+  display:flex; flex-direction:column; flex:1;
+}
+.mission .topic-tag{
+  align-self:flex-start; font-weight:900; font-size:1.1rem; padding:6px 20px; border-radius:999px;
+  background:var(--tag,var(--accent)); color:#2a1830;
+}
+.mission h3{font-size:clamp(2rem,5vw,3.2rem); font-weight:900; line-height:1.22; margin:20px 0 12px}
+.mission h3:focus{outline:none}
+.mission .detail{color:var(--muted); font-size:clamp(1.15rem,2.6vw,1.4rem); margin:0}
+.mission img.task-photo{width:100%; max-height:44vh; object-fit:cover; border-radius:14px; margin-top:20px}
+.answer{
+  margin-top:20px; background:var(--card2); border:1.5px dashed var(--accent); border-radius:16px;
+  padding:16px 20px; font-size:1.4rem; font-weight:800; display:none;
+}
+.answer.show{display:block; animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.97)}to{transform:scale(1)}}
+
+/* song clip player — the clip's name stays hidden until the answer is revealed */
+.player{
+  margin-top:24px; background:var(--card2); border:1px solid var(--line); border-radius:20px;
+  padding:20px 22px; display:flex; align-items:center; gap:18px;
+}
+.player[hidden]{display:none}
+.play-btn{
+  flex:0 0 auto; width:76px; height:76px; border-radius:50%; border:none;
+  background:var(--accent); color:var(--accent-ink); box-shadow:var(--shadow);
+  display:flex; align-items:center; justify-content:center;
+}
+.play-btn:hover{filter:brightness(1.08)}
+.play-btn svg{width:32px; height:32px; fill:currentColor}
+.play-btn svg[hidden]{display:none}
+.player-main{flex:1 1 auto; min-width:0}
+.player-label{font-weight:800; font-size:1.08rem; display:flex; align-items:center; gap:10px}
+.eq{display:inline-flex; align-items:flex-end; gap:3px; height:18px}
+.eq i{width:4px; height:5px; border-radius:2px; background:var(--accent)}
+.player.playing .eq i{animation:eqBounce .7s ease-in-out infinite alternate}
+.player.playing .eq i:nth-child(2){animation-delay:.15s}
+.player.playing .eq i:nth-child(3){animation-delay:.3s}
+.player.playing .eq i:nth-child(4){animation-delay:.45s}
+@keyframes eqBounce{from{height:5px}to{height:18px}}
+@media (prefers-reduced-motion: reduce){.player.playing .eq i{animation:none; height:12px}}
+.player-bar{
+  height:14px; border-radius:999px; background:color-mix(in srgb, var(--ink) 14%, transparent);
+  overflow:hidden; margin:12px 0 8px; cursor:pointer; position:relative;
+}
+.player-bar i{
+  position:absolute; top:0; bottom:0; inset-inline-start:0; width:0%;
+  background:var(--accent); border-radius:999px;
+}
+.player-times{display:flex; justify-content:space-between; color:var(--muted); font-weight:700; font-variant-numeric:tabular-nums}
+.restart-btn{
+  flex:0 0 auto; border:1.5px solid var(--line); background:transparent; color:var(--ink);
+  font-weight:800; font-size:.98rem; padding:10px 16px; border-radius:999px; min-height:46px;
+}
+.restart-btn:hover{border-color:var(--accent); color:var(--accent)}
+/* the original recording, with the words: a second player that only
+   appears once the host reveals the answer, in teal so it reads as a
+   different thing from the playback above it */
+.player.orig-player{border:1.5px dashed var(--teal); animation:pop .35s ease}
+.player.orig-player .play-btn{background:var(--teal); color:#07332e}
+.player.orig-player .eq i{background:var(--teal)}
+.player.orig-player .player-bar i{background:var(--teal)}
+.player.orig-player .restart-btn:hover{border-color:var(--teal); color:var(--teal)}
+@media (max-width:560px){
+  .player{padding:16px; gap:12px; flex-wrap:wrap}
+  .play-btn{width:62px; height:62px}
+  .player-main{flex:1 1 calc(100% - 78px)}
+  .restart-btn{flex:1 1 100%; padding:8px 12px}
+}
+.mission .actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:auto; padding-top:30px}
+.mission .actions .spacer{flex:1}
+@media (max-width:560px){.mission{padding:24px 20px} .mission .actions .btn{flex:1 1 auto}}
+
+/* scoring screen */
+.award-screen{min-height:100dvh; display:none; flex-direction:column; padding:22px 0 10px}
+.award-screen.active{display:flex}
+.award-recap{text-align:center; color:var(--muted); font-weight:700; font-size:1.1rem; margin-top:6px}
+.award-list{display:flex; flex-direction:column; gap:14px; max-width:760px; width:100%; margin:8px auto 0}
+.award-team{
+  background:var(--card); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow);
+  padding:18px 22px; display:flex; flex-wrap:wrap; align-items:center; gap:14px;
+}
+.award-team .who{flex:1 1 180px; min-width:150px}
+.award-team .who .name{font-family:"Frank Ruhl Libre",serif; font-weight:700; font-size:1.55rem; line-height:1.2}
+.award-team .who .total{color:var(--muted); font-weight:700}
+.award-team .who .total b{color:var(--ink); font-size:1.15rem}
+.award-team .round-badge{
+  display:none; background:var(--teal); color:#07332e; font-weight:900; font-size:.92rem;
+  padding:2px 12px; border-radius:999px; margin-inline-start:8px; vertical-align:middle;
+}
+.award-team.got .round-badge{display:inline-block}
+.award-team .pts{display:flex; gap:8px; flex-wrap:wrap}
+.award-team .pts button{
+  min-width:62px; min-height:52px; border-radius:14px; border:1.5px solid var(--line);
+  background:var(--card2); color:var(--ink); font-weight:900; font-size:1.15rem; padding:8px 14px;
+}
+.award-team .pts button:hover{border-color:var(--teal); color:var(--teal)}
+.award-team .pts button.undo{min-width:52px}
+.award-team .pts button:disabled{opacity:.35; cursor:default}
+.award-team .pts button:disabled:hover{border-color:var(--line); color:var(--ink)}
+.award-actions{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:30px}
+
+/* timer */
+.timer-card{
+  background:var(--card); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow);
+  padding:34px; text-align:center; max-width:760px; margin:0 auto;
+}
+.timer-display{font-family:"Frank Ruhl Libre",serif; font-weight:900; font-size:clamp(4.5rem,14vw,8rem); line-height:1; font-variant-numeric:tabular-nums}
+.timer-display.urgent{color:var(--pink)}
+.timer-bar{height:14px; border-radius:999px; background:var(--card2); overflow:hidden; margin:22px 0 26px}
+.timer-bar i{display:block; height:100%; width:100%; background:var(--teal); border-radius:999px; transition:width .25s linear}
+.timer-controls{display:flex; flex-wrap:wrap; gap:10px; justify-content:center}
+.preset[aria-pressed="true"]{background:var(--teal); border-color:var(--teal); color:#07332e}
+.back-row{display:flex; justify-content:center; margin-top:26px}
+
+/* scoreboard */
+.score-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:18px}
+.team{
+  background:var(--card); border:1px solid var(--line); border-radius:22px; padding:22px;
+  text-align:center; box-shadow:var(--shadow); position:relative;
+}
+.team.leader{border:2.5px solid var(--accent)}
+.team .leader-badge{
+  display:none; position:absolute; top:-14px; right:18px; background:var(--accent); color:var(--accent-ink);
+  font-weight:900; font-size:.9rem; padding:3px 14px; border-radius:999px;
+}
+.team.leader .leader-badge{display:block}
+.team input{
+  width:100%; text-align:center; background:transparent; border:none; border-bottom:1.5px dashed var(--line);
+  color:var(--ink); font-family:"Frank Ruhl Libre",serif; font-weight:700; font-size:1.5rem; padding:4px 2px 8px;
+}
+.team input:focus{outline:none; border-bottom-color:var(--accent)}
+.team .score{font-family:"Frank Ruhl Libre",serif; font-weight:900; font-size:4.6rem; line-height:1.1; font-variant-numeric:tabular-nums}
+.team .score-btns{display:flex; gap:8px; justify-content:center; margin-top:8px}
+.team .score-btns button{
+  min-width:52px; min-height:48px; border-radius:14px; border:1.5px solid var(--line);
+  background:var(--card2); color:var(--ink); font-weight:900; font-size:1.1rem; padding:8px 12px;
+}
+.team .score-btns button:hover{border-color:var(--accent); color:var(--accent)}
+.score-tools{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:24px}
+
+/* gallery */
+.gallery{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:20px}
+.gallery .polaroid{cursor:zoom-in}
+@media (max-width:560px){.gallery{grid-template-columns:repeat(2,1fr); gap:12px}}
+
+/* photo clip: full-screen slideshow with music, offered after the
+   camp song task and after some photo tasks */
+.clip-btn{background:var(--teal); border-color:var(--teal); color:#07332e}
+.clip-btn:hover{color:#07332e; filter:brightness(1.08)}
+.clip-screen{
+  position:fixed; inset:0; z-index:70; background:#14081c; display:none; overflow:hidden;
+}
+.clip-screen.active{display:block; animation:screenIn .3s ease}
+.clip-stage{position:absolute; inset:0}
+.clip-slide{
+  position:absolute; inset:0; overflow:hidden;
+  opacity:0; transition:opacity 1.2s ease; will-change:opacity;
+}
+.clip-slide.on{opacity:1}
+/* blurred fill behind the whole photo, so nobody at the edges of a
+   group photo is cropped out on a narrow screen */
+.clip-slide::before{
+  content:""; position:absolute; inset:-40px;
+  background-image:var(--bg); background-size:cover; background-position:center;
+  filter:blur(30px) brightness(.5) saturate(1.1);
+}
+.clip-slide img{
+  position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+  will-change:transform;
+}
+.clip-slide img.kb-a{animation:kbA 5.6s ease-out forwards}
+.clip-slide img.kb-b{animation:kbB 5.6s ease-out forwards}
+@keyframes kbA{from{transform:scale(1.01) translate(0,0)}to{transform:scale(1.07) translate(-.8%,.6%)}}
+@keyframes kbB{from{transform:scale(1.07) translate(.8%,-.6%)}to{transform:scale(1.015) translate(0,0)}}
+@media (prefers-reduced-motion: reduce){
+  .clip-screen.active{animation:none}
+  .clip-slide{transition:none}
+  .clip-slide img.kb-a,.clip-slide img.kb-b{animation:none; transform:none}
+}
+.clip-shade{
+  position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(to bottom, rgba(20,8,28,.55), transparent 26%, transparent 62%, rgba(20,8,28,.72));
+}
+.clip-head{
+  position:absolute; top:0; inset-inline:0; text-align:center; color:#fdf6ec;
+  padding:26px 20px 0; text-shadow:0 2px 14px rgba(0,0,0,.6);
+}
+.clip-head h2{font-size:clamp(2rem,5.4vw,3.4rem); font-weight:900; line-height:1.15}
+.clip-head h2:focus{outline:none}
+.clip-head p{margin:6px 0 0; font-size:1.12rem; font-weight:700; color:#f3e2d8}
+.clip-controls{
+  position:absolute; inset-inline:0; bottom:0; color:#fdf6ec;
+  padding:18px 20px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+}
+.clip-progress{
+  width:min(760px,100%); height:8px; border-radius:999px; overflow:hidden;
+  background:rgba(253,246,236,.28);
+}
+.clip-progress i{display:block; height:100%; width:0%; background:var(--accent); border-radius:999px}
+.clip-meta{
+  width:min(760px,100%); display:flex; justify-content:space-between; gap:12px;
+  font-weight:700; font-variant-numeric:tabular-nums; text-shadow:0 1px 8px rgba(0,0,0,.7);
+}
+.clip-dots{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
+.clip-dots i{width:8px; height:8px; border-radius:50%; background:rgba(253,246,236,.4)}
+.clip-dots i.on{background:var(--accent)}
+.clip-btns{display:flex; flex-wrap:wrap; gap:10px; justify-content:center}
+.clip-btns .btn{
+  background:rgba(20,8,28,.55); border-color:rgba(253,246,236,.55); color:#fdf6ec;
+  backdrop-filter:blur(6px);
+}
+.clip-btns .btn:hover{border-color:var(--accent); color:var(--accent)}
+.clip-btns .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.clip-btns .btn.primary:hover{color:var(--accent-ink); filter:brightness(1.07)}
+
+/* ---------- host edit mode ---------- */
+.edit-entry-row{text-align:center; margin-top:18px}
+.edit-entry{
+  border:none; background:transparent; color:var(--muted); font-weight:700;
+  font-size:.95rem; padding:10px 16px; border-radius:999px; min-height:44px;
+  opacity:.75;
+}
+.edit-entry:hover{color:var(--accent); opacity:1}
+.editor-toolbar{
+  position:sticky; top:0; z-index:30; display:flex; flex-wrap:wrap; gap:8px;
+  align-items:center; padding:14px 0 12px;
+  background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.editor-toolbar .btn{padding:9px 16px; font-size:.98rem; min-height:44px}
+.editor-toolbar .spacer{flex:1}
+.btn.danger-armed{background:#c0392b; border-color:#c0392b; color:#fff}
+.btn.danger-armed:hover{color:#fff; filter:brightness(1.08)}
+.editor-status{color:var(--muted); font-weight:700; margin:14px 0 4px}
+.editor-status b{color:var(--ink)}
+.editor-msg{min-height:1.5em; font-weight:800; color:var(--teal); margin:4px 0 0}
+.editor-msg.error{color:var(--pink)}
+.editor-search{
+  width:100%; margin:14px 0 6px; padding:13px 18px; border-radius:999px;
+  border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+  font-family:inherit; font-size:1.05rem;
+}
+.editor-search:focus{outline:none; border-color:var(--accent)}
+.editor-io{
+  background:var(--card); border:1px solid var(--line); border-radius:18px;
+  padding:16px 20px; margin:16px 0 4px;
+}
+.editor-io summary{font-weight:800; cursor:pointer; min-height:32px}
+.editor-io p{color:var(--muted); margin:8px 0 12px}
+.editor-io textarea{
+  width:100%; min-height:130px; border-radius:12px; border:1.5px solid var(--line);
+  background:var(--card2); color:var(--ink); font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:.85rem; padding:12px; direction:ltr; text-align:left;
+}
+.editor-io textarea:focus{outline:none; border-color:var(--accent)}
+.editor-io .io-btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+.editor-cat{margin-top:34px}
+.editor-cat-head{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:14px}
+.editor-cat-head .dot{width:20px; height:20px; border-radius:50%; flex:0 0 auto; box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.editor-cat-head h3{font-size:1.7rem; font-weight:900}
+.editor-cat-head .count{color:var(--muted); font-weight:800}
+.editor-cat-head .spacer{flex:1}
+.editor-cat-head .btn{padding:8px 16px; font-size:.95rem; min-height:42px}
+.editor-task{
+  background:var(--card); border:1px solid var(--line); border-radius:16px;
+  margin-bottom:10px; overflow:hidden; scroll-margin-top:88px;
+}
+.editor-task summary{
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px; cursor:pointer;
+  padding:14px 18px; list-style:none; min-height:52px;
+}
+.editor-task summary::-webkit-details-marker{display:none}
+.editor-task summary:hover{background:var(--card2)}
+.editor-task .num{
+  flex:0 0 auto; width:32px; height:32px; border-radius:50%; display:flex;
+  align-items:center; justify-content:center; font-weight:900; font-size:.95rem;
+  background:var(--card2); border:1.5px solid var(--line);
+}
+.editor-task .sum-title{flex:1 1 200px; font-weight:800; font-size:1.08rem; min-width:0}
+.editor-task .badges{display:flex; flex-wrap:wrap; gap:6px}
+.editor-task .badge{
+  font-size:.82rem; font-weight:800; padding:2px 11px; border-radius:999px;
+  border:1.5px solid var(--line); color:var(--muted); white-space:nowrap;
+}
+.editor-task .badge.has{border-color:var(--teal); color:var(--teal)}
+.editor-task .chev{flex:0 0 auto; color:var(--muted); font-weight:900; transition:transform .2s ease}
+.editor-task[open] .chev{transform:rotate(180deg)}
+.editor-task-body{padding:4px 18px 18px; border-top:1px solid var(--line)}
+.editor-field{margin-top:14px}
+.editor-field label{display:block; font-weight:800; margin-bottom:6px}
+.editor-field .hint{color:var(--muted); font-weight:600; font-size:.92rem; margin:5px 0 0}
+.editor-field input[type="text"], .editor-field textarea{
+  width:100%; padding:11px 14px; border-radius:12px; border:1.5px solid var(--line);
+  background:var(--card2); color:var(--ink); font-family:inherit; font-size:1.02rem;
+}
+.editor-field textarea{resize:vertical; min-height:74px; line-height:1.5}
+.editor-field input:focus, .editor-field textarea:focus{outline:none; border-color:var(--accent)}
+.editor-timer-row{display:flex; flex-wrap:wrap; align-items:center; gap:10px}
+.editor-timer-row input[type="number"]{
+  width:110px; padding:11px 14px; border-radius:12px; border:1.5px solid var(--line);
+  background:var(--card2); color:var(--ink); font-family:inherit; font-size:1.05rem;
+  font-weight:800; text-align:center;
+}
+.editor-timer-row input[type="number"]:focus{outline:none; border-color:var(--accent)}
+.timer-chips{display:flex; flex-wrap:wrap; gap:6px}
+.timer-chips button{
+  border:1.5px solid var(--line); background:transparent; color:var(--muted);
+  font-weight:800; font-size:.9rem; padding:7px 13px; border-radius:999px; min-height:38px;
+}
+.timer-chips button:hover{border-color:var(--accent); color:var(--accent)}
+.timer-chips button[aria-pressed="true"]{background:var(--teal); border-color:var(--teal); color:#07332e}
+.editor-media-note{color:var(--muted); font-weight:700; margin:14px 0 0}
+.editor-task-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px}
+.editor-task-actions .btn{padding:8px 15px; font-size:.94rem; min-height:42px}
+.editor-task-actions .spacer{flex:1}
+.editor-empty{color:var(--muted); font-weight:700; text-align:center; padding:26px 0}
+@media (max-width:560px){
+  .editor-task{scroll-margin-top:196px}
+  .editor-task summary{padding:12px 14px}
+  .editor-task-body{padding:4px 14px 16px}
+  .editor-toolbar .btn{flex:1 1 auto}
+}
+
+footer{text-align:center; color:var(--muted); padding:44px 20px 10px; font-size:1.05rem}
+
+.lightbox{
+  position:fixed; inset:0; z-index:80; background:rgba(20,8,26,.92); display:none;
+  align-items:center; justify-content:center; flex-direction:column; gap:16px; padding:24px;
+}
+.lightbox.open{display:flex}
+.lightbox img{max-width:min(1100px,96vw); max-height:78vh; border-radius:10px; box-shadow:var(--shadow)}
+.lightbox figcaption{color:#fdf6ec; font-weight:800; font-size:1.3rem; display:none}
+.lightbox figcaption.show{display:block}
+.lightbox .reveal-caption{
+  border:1.5px solid rgba(255,255,255,.45); background:transparent; color:#fdf6ec;
+  font-weight:800; font-size:1rem; padding:10px 22px; border-radius:999px; min-height:46px;
+}
+.lightbox .reveal-caption:hover{border-color:var(--accent); color:var(--accent)}
+.lightbox .close{
+  position:absolute; top:18px; inset-inline-end:18px; width:52px; height:52px; border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.4); background:transparent; color:#fff; font-size:1.5rem; font-weight:800;
+}
+</style>
+</head>
+<body>
+
+<nav aria-label="ניווט" id="mainNav">
+  <button type="button" data-screen="home" aria-current="page">פתיחה</button>
+  <button type="button" data-screen="wheel">גלגל המשימות</button>
+  <button type="button" data-screen="score">לוח ניקוד</button>
+  <button type="button" data-screen="timer">טיימר רשימות</button>
+  <button type="button" data-screen="gallery">גלריה</button>
+</nav>
+
+<div class="wrap">
+
+  <!-- opening -->
+  <section class="screen active" id="screen-home">
+    <header class="hero">
+      <div class="kicker">ערב מפגש בוגרות</div>
+      <h1>חוזרות לשרנסקי</h1>
+      <p>משימות קבוצתיות, תחרות בין הקבוצות, שירים, הווי ותמונות מהארכיון — הכול מתחיל בסיבוב אחד של הגלגל.</p>
+      <button class="cta" id="startBtn" type="button">לסובב את הגלגל ←</button>
+      <div class="collage" id="collage"></div>
+    </header>
+    <div class="edit-entry-row">
+      <button class="edit-entry" id="editEntryBtn" type="button">✎ מצב עריכה למנחה</button>
+    </div>
+    <footer>מפגש בוגרות סמינר שרנסקי · התמונות מהארכיון של המחזור</footer>
+  </section>
+
+  <!-- wheel -->
+  <section class="screen" id="screen-wheel">
+    <div class="sec-head">
+      <h2 tabindex="-1">גלגל הנושאים</h2>
+      <p>מסובבים, ומה שיוצא — זו המשימה הבאה.</p>
+    </div>
+    <div class="wheel-stage">
+      <div class="wheel-box">
+        <div class="pointer" aria-hidden="true"></div>
+        <svg viewBox="0 0 520 520" role="img" aria-label="גלגל נושאים: שיר, מושגים, אנשים, הוואי, שאלות, רשימות, תמונות">
+          <g id="wheel"></g>
+          <circle cx="260" cy="260" r="252" fill="none" stroke="rgba(255,250,240,.85)" stroke-width="7"/>
+        </svg>
+        <button class="hub" id="spinBtn" type="button">סובבו!</button>
+      </div>
+      <p class="spin-hint" id="spinHint">לחצו על מרכז הגלגל כדי להתחיל</p>
+    </div>
+    <p class="topics-label">או בחרו נושא ישירות:</p>
+    <div class="topics" id="topicChips"></div>
+  </section>
+
+  <!-- one task, full screen -->
+  <section class="screen task-screen" id="screen-task">
+    <div class="score-strip" id="scoreStrip" aria-label="מצב הניקוד"></div>
+    <article class="mission" id="missionCard" aria-live="polite">
+      <span class="topic-tag" id="missionTag">מוכנות?</span>
+      <h3 id="missionTitle" tabindex="-1">המשימה</h3>
+      <p class="detail" id="missionDetail"></p>
+      <img class="task-photo" id="missionPhoto" alt="" hidden>
+      <div class="player" id="songPlayer" hidden>
+        <button class="play-btn" id="playBtn" type="button" aria-label="השמעת הקטע">
+          <svg id="iconPlay" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+          <svg id="iconPause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>
+        </button>
+        <div class="player-main">
+          <div class="player-label">פלייבק — בלי מילים
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="player-bar" id="playerBar" role="slider" aria-label="מיקום בקטע" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" tabindex="0"><i id="playerFill"></i></div>
+          <div class="player-times"><span id="playerNow">0:00</span><span id="playerTotal">1:00</span></div>
+        </div>
+        <button class="restart-btn" id="restartBtn" type="button">מההתחלה</button>
+        <audio id="songAudio" preload="none"></audio>
+      </div>
+      <div class="answer" id="missionAnswer"></div>
+      <!-- the same clip in its original recording, words included;
+           stays hidden (and unloaded) until the answer is revealed -->
+      <div class="player orig-player" id="origPlayer" hidden>
+        <button class="play-btn" id="origPlayBtn" type="button" aria-label="השמעת השיר המקורי עם המילים">
+          <svg id="origIconPlay" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+          <svg id="origIconPause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>
+        </button>
+        <div class="player-main">
+          <div class="player-label"><span id="origLabel">השיר המקורי — עם המילים</span>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="player-bar" id="origPlayerBar" role="slider" aria-label="מיקום בשיר המקורי" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" tabindex="0"><i id="origPlayerFill"></i></div>
+          <div class="player-times"><span id="origPlayerNow">0:00</span><span id="origPlayerTotal">1:00</span></div>
+        </div>
+        <button class="restart-btn" id="origRestartBtn" type="button">מההתחלה</button>
+        <audio id="origAudio" preload="none"></audio>
+      </div>
+      <div class="actions">
+        <button class="btn primary big" id="finishTaskBtn" type="button">סיימנו — לניקוד ←</button>
+        <button class="btn clip-btn big" id="taskClipBtn" type="button" hidden>▶ לקליפ תמונות מהאירוע</button>
+        <!-- for the original-plan song question with no playback: the
+             host presses this once the group has answered, and the
+             original song plays in the player above -->
+        <button class="btn clip-btn big" id="afterSongBtn" type="button" hidden>▶ נגנו את השיר</button>
+        <button class="btn" id="revealBtn" type="button" hidden>הצג תשובה</button>
+        <button class="btn" id="taskTimerBtn" type="button" hidden>פתיחת טיימר</button>
+        <span class="spacer"></span>
+        <button class="btn" id="nextBtn" type="button" hidden>משימה אחרת באותו נושא</button>
+        <button class="btn" id="skipTaskBtn" type="button">חזרה לגלגל בלי ניקוד</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- scoring after each task -->
+  <section class="screen award-screen" id="screen-award">
+    <div class="sec-head" style="margin-top:10px">
+      <h2 tabindex="-1" id="awardTitle">למי הולכות הנקודות?</h2>
+      <p class="award-recap" id="awardRecap"></p>
+      <p>בחרו כמה נקודות לתת לכל קבוצה. אפשר לתת ליותר מקבוצה אחת, ואפשר גם לא לתת בכלל.</p>
+    </div>
+    <div class="award-list" id="awardList"></div>
+    <div class="award-actions">
+      <button class="btn clip-btn big" id="awardClipBtn" type="button" hidden>▶ לקליפ תמונות מהאירוע</button>
+      <button class="btn primary big" id="awardDoneBtn" type="button">חזרה לגלגל לסיבוב הבא ←</button>
+      <button class="btn" id="awardScoreBtn" type="button">לוח הניקוד המלא</button>
+    </div>
+  </section>
+
+  <!-- timer -->
+  <section class="screen" id="screen-timer">
+    <div class="sec-head">
+      <h2 tabindex="-1">טיימר לרשימות</h2>
+      <p>כמה שיותר שמות של מורות? כמה שיותר שמות של שירים? בוחרים זמן, לוחצים התחלה — ורושמים.</p>
+    </div>
+    <div class="timer-card">
+      <div class="timer-display" id="timerDisplay">01:00</div>
+      <div class="timer-bar"><i id="timerBar"></i></div>
+      <div class="timer-controls">
+        <button class="btn preset" type="button" data-seconds="30" aria-pressed="false">30 שניות</button>
+        <button class="btn preset" type="button" data-seconds="60" aria-pressed="true">דקה</button>
+        <button class="btn preset" type="button" data-seconds="90" aria-pressed="false">דקה וחצי</button>
+        <button class="btn preset" type="button" data-seconds="120" aria-pressed="false">2 דקות</button>
+      </div>
+      <div class="timer-controls" style="margin-top:14px">
+        <button class="btn primary" id="timerToggle" type="button">התחלה</button>
+        <button class="btn" id="timerReset" type="button">איפוס</button>
+      </div>
+    </div>
+    <div class="back-row">
+      <button class="btn" id="timerBackBtn" type="button" hidden>חזרה למשימה ←</button>
+    </div>
+  </section>
+
+  <!-- scoreboard -->
+  <section class="screen" id="screen-score">
+    <div class="sec-head">
+      <h2 tabindex="-1">לוח ניקוד</h2>
+      <p>אפשר לשנות את שמות הקבוצות בלחיצה על השם. הנקודות נשמרות כל עוד העמוד פתוח.</p>
+    </div>
+    <div class="score-grid" id="scoreGrid"></div>
+    <div class="score-tools">
+      <button class="btn" id="addTeam" type="button">+ הוספת קבוצה</button>
+      <button class="btn" id="resetScores" type="button">איפוס נקודות</button>
+      <button class="btn primary" id="scoreToWheelBtn" type="button">חזרה לגלגל ←</button>
+    </div>
+  </section>
+
+  <!-- gallery -->
+  <section class="screen" id="screen-gallery">
+    <div class="sec-head">
+      <h2 tabindex="-1">מהארכיון באהבה</h2>
+      <p>הכיתובים מוסתרים, כדי שלא יגלו מראש את התשובה למשימת התמונות. לחיצה על תמונה מגדילה אותה, והכיתוב יופיע רק אם תבחרו להציג אותו.</p>
+    </div>
+    <div class="gallery" id="galleryGrid"></div>
+  </section>
+
+  <!-- host edit mode: every task, editable; reached from the discreet
+       button on the opening screen or with ?edit=1, never from the
+       game navigation, so players do not wander into it -->
+  <section class="screen" id="screen-editor">
+    <div class="editor-toolbar">
+      <button class="btn primary" id="editorBackBtn" type="button">← חזרה למשחק</button>
+      <span class="spacer"></span>
+      <button class="btn" id="exportBtn" type="button">⬇ ייצוא JSON</button>
+      <button class="btn" id="importFileBtn" type="button">⬆ ייבוא מקובץ</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <button class="btn" id="copyJsonBtn" type="button">העתקת JSON</button>
+      <button class="btn" id="resetTasksBtn" type="button">איפוס למקור</button>
+    </div>
+    <div class="sec-head" style="margin-top:22px">
+      <h2 tabindex="-1">מצב עריכה — כל המשימות</h2>
+      <p>לוחצים על משימה כדי לערוך את השאלה, את טקסט המשימה, את התשובה ואת זמן הטיימר. כל שינוי נשמר אוטומטית בדפדפן הזה, והמשחק משתמש בגרסה הערוכה. כדי להעביר את השינויים למכשיר אחר או להעלות אותם ל־GitHub, מייצאים קובץ JSON.</p>
+    </div>
+    <p class="editor-status" id="editorStatus" aria-live="polite"></p>
+    <p class="editor-msg" id="editorMsg" aria-live="polite"></p>
+    <input class="editor-search" id="editorSearch" type="search" placeholder="חיפוש משימה לפי שאלה, טקסט או תשובה…" aria-label="חיפוש משימה">
+    <details class="editor-io" id="editorIo">
+      <summary>ייבוא והעתקה ידנית (טקסט JSON)</summary>
+      <p>הטקסט כאן הוא כל המשימות בפורמט JSON — אפשר להעתיק אותו ל־GitHub, או להדביק כאן JSON שיוצא ממכשיר אחר וללחוץ על ייבוא.</p>
+      <textarea id="ioText" spellcheck="false" aria-label="טקסט JSON של כל המשימות"></textarea>
+      <div class="io-btns">
+        <button class="btn" id="refreshIoBtn" type="button">רענון מהמשימות הנוכחיות</button>
+        <button class="btn primary" id="importTextBtn" type="button">ייבוא מהטקסט</button>
+      </div>
+    </details>
+    <div id="editorList"></div>
+    <p class="editor-empty" id="editorEmpty" hidden>לא נמצאו משימות שמתאימות לחיפוש.</p>
+  </section>
+
+</div>
+
+<!-- full-screen photo clip: the camp clip after the summer-camp song
+     task, or more photos from the same event after some photo tasks -->
+<section class="screen clip-screen" id="screen-clip" aria-label="קליפ תמונות">
+  <div class="clip-stage" id="clipStage">
+    <div class="clip-slide" id="clipSlideA"><img alt="תמונה מהארכיון"></div>
+    <div class="clip-slide" id="clipSlideB"><img alt="תמונה מהארכיון"></div>
+  </div>
+  <div class="clip-shade" aria-hidden="true"></div>
+  <div class="clip-head">
+    <h2 tabindex="-1" id="clipTitle">מחנה קיץ תשס״ח</h2>
+    <p id="clipSubtitle">השיר המלא, עם תמונות מהמחנה</p>
+  </div>
+  <div class="clip-controls">
+    <div class="clip-dots" id="clipDots" aria-hidden="true"></div>
+    <div class="clip-progress" aria-hidden="true"><i id="clipProgressFill"></i></div>
+    <div class="clip-meta"><span id="clipNow">0:00</span><span id="clipCount"></span><span id="clipTotal">0:00</span></div>
+    <div class="clip-btns">
+      <button class="btn primary big" id="clipEndBtn" type="button">סיום הקליפ — לניקוד ←</button>
+      <button class="btn" id="clipPauseBtn" type="button">השהיה</button>
+      <button class="btn" id="clipBackBtn" type="button">חזרה למשימה</button>
+    </div>
+  </div>
+  <audio id="clipAudio" preload="none"></audio>
+</section>
+
+<figure class="lightbox" id="lightbox" role="dialog" aria-label="תמונה מוגדלת">
+  <button class="close" id="lightboxClose" type="button" aria-label="סגירה">✕</button>
+  <img id="lightboxImg" src="assets/a4.jpg" alt="">
+  <figcaption id="lightboxCaption"></figcaption>
+  <button class="reveal-caption" id="lightboxReveal" type="button">הצג כיתוב</button>
+</figure>
+
+<script>
+/* photos whose event has a photo clip carry its key; after a photo
+   task with such a photo, the host can open a clip of more photos
+   from the same event */
+var PHOTOS = [
+  {src:'assets/mifgash2015-1.jpg', caption:'מפגש 2015', clip:'mifgash'},
+  {src:'assets/mifgash2015-2.jpg', caption:'מפגש 2015', clip:'mifgash'},
+  {src:'assets/mifgash2015-3.jpg', caption:'מפגש 2015', clip:'mifgash'},
+  {src:'assets/shabatia68-1.jpg', caption:'שבתיה תשס"ח', clip:'shabatia'},
+  {src:'assets/shabatia68-2.jpg', caption:'שבתיה תשס"ח', clip:'shabatia'},
+  {src:'assets/shabatia68-3.jpg', caption:'שבתיה תשס"ח', clip:'shabatia'},
+  {src:'assets/machane68-1.jpg', caption:'מחנה תשס"ח'},
+  {src:'assets/machane68-2.jpg', caption:'מחנה תשס"ח'},
+  {src:'assets/machane68-3.jpg', caption:'מחנה תשס"ח'},
+  {src:'assets/b4-1.jpg', caption:"ב'4"},
+  {src:'assets/b4-2.jpg', caption:"ב'4"},
+  {src:'assets/kfar-pines-1.jpg', caption:'מחנה י"ב · כפר פינס', clip:'kfar'},
+  {src:'assets/kfar-pines-2.jpg', caption:'מחנה י"ב · כפר פינס', clip:'kfar'},
+  {src:'assets/g4-1.jpg', caption:"שבתיה ג'4"},
+  {src:'assets/g4-2.jpg', caption:"שבתיה ג'4"},
+  {src:'assets/a4.jpg', caption:"א'4"}
+];
+var TILTS = [-2.4, 1.8, -1.2, 2.6, -1.8, 1.2, -2.8, 2.2];
+
+/* one-minute clips from the archive's song discs, in two versions of
+   exactly the same passage: src is the playback — the accompaniment
+   only, with the vocals removed, so the group has to reconstruct the
+   words from the melody — and orig is the original recording with
+   the words, offered only after the answer is revealed so everyone
+   hears how it really goes. The file names are neutral on purpose:
+   the song/disc name is the task's answer, so it must not show
+   anywhere before the host clicks "הצג תשובה" */
+var SONGS = [
+  {src:'assets/song-1.mp3', orig:'assets/orig-1.mp3', name:'מישרים'},
+  {src:'assets/song-2.mp3', orig:'assets/orig-2.mp3', name:'המנון כנס חנוכה בטוב טעם'},
+  {src:'assets/song-3.mp3', orig:'assets/orig-3.mp3', name:'שירים סמינר שרנסקי · רצועה 1'},
+  {src:'assets/song-4.mp3', orig:'assets/orig-4.mp3', name:'דורות ישרים'},
+  {src:'assets/song-5.mp3', orig:'assets/orig-5.mp3', name:'שיר מחנה קיץ תשס"ח', clip:'camp'},
+  {src:'assets/song-6.mp3', orig:'assets/orig-6.mp3', name:'להיות שייכת'},
+  {src:'assets/song-7.mp3', orig:'assets/orig-7.mp3', name:'בקשר ישיר'},
+  {src:'assets/song-8.mp3', orig:'assets/orig-8.mp3', name:'שירים סמינר שרנסקי · רצועה 2'}
+];
+
+/* full-screen photo clips, offered after the task they belong to:
+   the camp clip (full song, words included) after the summer-camp
+   song task, and after some photo tasks a clip of more photos from
+   the same event with background music from the site's songs.
+   A clip is offered on the task screen only once it cannot give the
+   answer away (see clipNeedsReveal in showTask), and always on the
+   scoring screen. Button labels stay generic until then. */
+function clipPhotos(prefix, n){
+  var a = [];
+  for(var i = 1; i <= n; i++) a.push('assets/' + prefix + '-' + i + '.jpg');
+  return a;
+}
+var CLIPS = {
+  camp:{
+    title:'מחנה קיץ תשס״ח',
+    subtitle:'השיר המלא, עם תמונות מהמחנה',
+    name:'קליפ המחנה',
+    audio:'assets/camp-clip.mp3',
+    photos:clipPhotos('camp', 12),
+    slideMs:4000
+  },
+  shabatia:{
+    title:'שבתיה תשס״ח',
+    subtitle:'עוד תמונות מהשבתיה, עם מוזיקת רקע',
+    name:'קליפ שבתיה',
+    audio:'assets/song-3.mp3',
+    photos:clipPhotos('clip-shabatia', 10),
+    slideMs:4500
+  },
+  mifgash:{
+    title:'מפגש 2015',
+    subtitle:'עוד תמונות מהמפגש, עם מוזיקת רקע',
+    name:'קליפ המפגש',
+    audio:'assets/song-6.mp3',
+    photos:clipPhotos('clip-mifgash', 8),
+    slideMs:5000
+  },
+  kfar:{
+    title:'מחנה י״ב · כפר פינס',
+    subtitle:'עוד תמונות מהמחנה, עם מוזיקת רקע',
+    name:'קליפ כפר פינס',
+    audio:'assets/song-1.mp3',
+    photos:clipPhotos('clip-kfar', 10),
+    slideMs:4500
+  }
+};
+
+var TOPICS = [
+  {name:'שיר', color:'#ffb454', tasks:[
+    {title:'לשחזר כמה שיותר מילים בשיר', detail:'השמיעו את הפלייבק מהנגן — רק הליווי, בלי המילים. הקבוצה מזהה את השיר ומשחזרת כמה שיותר מילים ממנו. כל שורה נכונה שווה נקודה.', audio:'random'},
+    {title:'זהו את השיר', detail:'השמיעו את הפלייבק: מאיזה שיר או דיסק הוא לקוח? מי שמזהה ראשונה ושרה את הפתיחה, מרוויחה.', audio:'random'},
+    {title:'המשיכו מהמקום שעצר', detail:'השמיעו את הקטע ועצרו אותו באמצע שורה. הקבוצה ממשיכה לשיר בדיוק מהמקום שבו עצרתם — ומי שממשיכה גם לשורה הבאה, מרוויחה יותר.', audio:'random'},
+    {title:'מה השורה הבאה?', detail:'השמיעו חלק מהקטע ועצרו לפני שורה מוכרת. הקבוצה אומרת או שרה את השורה הבאה, ואז ממשיכים להשמיע ובודקים.', audio:'random'},
+    {title:'מאיזה אירוע השיר?', detail:'השמיעו את הקטע: לאיזה אירוע או תקופה בסמינר הוא שייך? נחשו וספרו מה אתן זוכרות ממנו, ואז בדקו בתשובה.', audio:'random'},
+    /* the two song questions from the original plan: no playback and
+       no set answer — the answers are not in the plan, so the group
+       reconstructs them from memory and the host judges and scores.
+       For "אמת וחובה" the original song itself waits behind the
+       "נגנו את השיר" button, to play once the group has answered;
+       the "אלפיות" question has no audio yet */
+    {title:'איזה שיר נהוג לאחל לעולות לסמינר כמיטב מסורת שרנסקי בשבת הראשונה?', detail:'רמז: ״אלפיות כדאי שתדעו…״ מי זוכרת את ההמשך? שירו את השיר כפי שאיחלו אותו לעולות בשבת הראשונה בסמינר.'},
+    {title:'מה מילות המקור לשיר ״לה לה לה א׳4… (אמת וחובה)״?', detail:'שחזרו את מילות המקור של השיר ושירו אותו יחד, שורה אחרי שורה. כל שורה שמשוחזרת נכון שווה נקודה. אחרי שתענו, נגנו את השיר המקורי ובדקו איך זה באמת הולך.', afterSong:'assets/emet-vehova.mp3', afterSongName:'אמת וחובה'}
+  ]},
+  {name:'מושגים', color:'#4fd1c5', tasks:[
+    {title:'הסבירו מושג מהסמינר — בלי לומר אותו', detail:'נציגת הקבוצה בוחרת מושג שרק מי שהייתה בשרנסקי מכירה, ומסבירה אותו בלי לומר את שמו. הקבוצה השנייה מנחשת.'},
+    {title:'פנטומימה של מושג', detail:'מציגים מושג מהווי הסמינר בפנטומימה בלבד — בלי מילים ובלי קולות. כמה זמן ייקח לקבוצה השנייה לנחש?'},
+    {title:'מושג אחד, שלושה רמזים', detail:'הקבוצה נותנת שלושה רמזים על מושג מהסמינר, מהקשה לקל. ניחוש ברמז הראשון שווה הכי הרבה.'},
+    {title:'ציירו מושג מהסמינר', detail:'נציגת הקבוצה מציירת מושג מהווי הסמינר על לוח או דף — בלי מילים, בלי אותיות ובלי מספרים. הקבוצה מנחשת תוך כדי ציור.'},
+    {title:'מושג בשלוש מילים בלבד', detail:'מסבירים מושג מהסמינר בשלוש מילים בדיוק. לא ניחשו? מותר להוסיף מילה אחת בכל סבב — אבל הניקוד יורד.'},
+    {title:'כן או לא', detail:'קבוצה אחת בוחרת מושג מהסמינר, והקבוצה השנייה שואלת עד עשר שאלות שהתשובה עליהן היא כן או לא בלבד, עד שהיא מגלה מה המושג.'},
+    {title:'שרשרת אסוציאציות', detail:'מילה אחת בכל פעם: כל חברה בקבוצה מוסיפה מילה שמקרבת למושג מהסמינר, עד שהקבוצה השנייה מנחשת. אסור לומר חלק מהמושג עצמו.'}
+  ]},
+  {name:'אנשים', color:'#ff7d9c', tasks:[
+    {title:'מי בתמונה?', detail:'כמה שמות אתן מצליחות לזהות בתמונה מהארכיון? כל שם נכון — נקודה.', photo:'random'},
+    {title:'סיפור על מורה אחת', detail:'בחרו מורה מהסמינר וספרו עליה סיפור אחד שכולן יזכרו. הקבוצה השנייה מוסיפה פרט שהושמט.'},
+    {title:'מי אמרה את זה?', detail:'הקבוצה מצטטת משפט מפורסם של אחת המורות — מי מזהה ראשונה מי אמרה אותו?'},
+    {title:'חקו מורה — בלי לומר את שמה', detail:'משפט אופייני, מחווה או הרגל שכולן זוכרות: נציגת הקבוצה מחקה מורה מהסמינר, והקבוצה השנייה מנחשת מי זו.'},
+    {title:'מי אני? שלושה רמזים על חברה למחזור', detail:'בחרו חברה מהמחזור ותנו עליה שלושה רמזים, מהקשה לקל — מהסמינר או מהיום. מי מנחשת ראשונה?'},
+    {title:'מה היא לימדה אותנו?', detail:'בחרו מורה מהסמינר וספרו מה היא לימדה ומה נשאר איתכן מהשיעורים שלה עד היום. הקבוצה השנייה מוסיפה זיכרון משלה מאותה מורה.'},
+    {title:'ברכה לחברה שלא כאן', detail:'בחרו חברה שלא הגיעה הערב, ספרו עליה זיכרון אחד מהסמינר ונסחו לה ברכה קצרה מהמפגש.'}
+  ]},
+  {name:'הוואי', color:'#b388ff', tasks:[
+    {title:'קטע לדוגמה: כותל', detail:'מה היה נושא התעמולה, ובאיזו קבוצה היינו?', answer:'יום ג׳ נושא, בוקר'},
+    {title:'שבתיה ג׳: "לדוד משה הייתה כבשה"', detail:'זוכרות את ההסרטות משבתיה ג׳ — "לדוד משה הייתה כבשה" והצב? שחזרו קטע אחד מול כולן.', photo:'assets/g4-1.jpg', photoCaption:"שבתיה ג'4"},
+    {title:'שחזרו קטע הווי', detail:'בחרו קטע מהתעמולות ושחזרו אותו כמו אז — תלבושות מאולתרות מותרות ומומלצות.'},
+    {title:'תעמולה חדשה', detail:'המנחה נותנת נושא, והקבוצה ממציאה סיסמת תעמולה עם תנועה מלווה ומציגה אותה כמו אז. יש דקה להתכונן.', timer:true},
+    {title:'סיפור הווי בדקה', detail:'ספרו אירוע מצחיק מהסמינר בדקה אחת. הקבוצה השנייה מוסיפה פרט או סוף שהושמט מהסיפור.', timer:true},
+    {title:'פנטומימת אירוע', detail:'הציגו בפנטומימה אירוע מהווי הסמינר — שבתיה, מחנה, תעמולה או כל רגע שכולן זוכרות. הקבוצה השנייה מנחשת מה האירוע.'},
+    {title:'הסרטה מאולתרת', detail:'המציאו סצנה קצרה ברוח ההסרטות של שבתיה, עם דמויות מהסמינר. דקה להתכונן, חצי דקה להציג.', timer:true}
+  ]},
+  {name:'שאלות', color:'#7dd87d', tasks:[
+    {title:'באיזה חדר אכלנו את ארוחת הבוקר המשותפת בא׳?', detail:'שאלת זיכרון מהשנה הראשונה.', answer:'חדר מדעים'},
+    {title:'מה היה נושא קישוט הקיר בא׳?', detail:'הקישוט שהכנו בקבוצות — מי זוכרת מה היה הנושא?'},
+    {title:'למה משמשים טישויים?', detail:'בנוסף לשימושים הקבועים, כמובן…', answer:'הכנת כבשים'},
+    {title:'הזיכרון הראשון', detail:'מה הדבר הראשון שאתן זוכרות מהיום הראשון בסמינר? כל חברה בקבוצה מוסיפה פרט אחד, בלי לחזור על פרט שכבר נאמר.'},
+    {title:'המקום האהוב בסמינר', detail:'בחרו מקום אחד בסמינר והגנו עליו כמקום הכי אהוב, עם זיכרון אחד לפחות. הקבוצה השנייה יכולה לערער עם מקום וזיכרון משלה.'},
+    {title:'מה הייתן אומרות לעצמכן בא׳?', detail:'משפט אחד של עצה או הרגעה לעצמכן ביום הראשון בסמינר. הקבוצה בוחרת את המשפט שהכי מדבר לכולן.'},
+    {title:'רגע אחד לחיות שוב', detail:'איזה רגע מהסמינר הייתן רוצות לחיות שוב בדיוק כמו שהיה? ספרו אותו כך שכולן יראו אותו מול העיניים.'}
+  ]},
+  {name:'רשימות', color:'#ffd54f', tasks:[
+    {title:'כמה שיותר שמות של מורות', detail:'בזמן קצוב! רשמו כמה שיותר שמות של מורות מהסמינר.', timer:true},
+    {title:'כמה שיותר שמות של שירים', detail:'בזמן קצוב! כמה שירי סמינר אתן מצליחות לרשום לפני שהטיימר מצלצל?', timer:true},
+    {title:'כמה שיותר שמות של חברות לכיתה', detail:'בזמן קצוב! רשמו כמה שיותר שמות של חברות מהכיתה — שם פרטי ושם משפחה, כמו אז.', timer:true},
+    {title:'כמה שיותר מקומות בסמינר', detail:'בזמן קצוב! כיתות, חדרים, פינות וכל מקום שכולן מכירות מהסמינר.', timer:true},
+    {title:'כמה שיותר מאכלים מהסמינר', detail:'בזמן קצוב! מאכלים מחדר האוכל, מהשבתות ומהאירועים — מה עדיין זוכרים את הטעם שלו?', timer:true},
+    {title:'כמה שיותר חגים ואירועים שחגגנו', detail:'בזמן קצוב! חגים, שבתיות, מחנות וכל אירוע שחגגנו יחד בסמינר.', timer:true},
+    {title:'כמה שיותר מילים וביטויים מההווי', detail:'בזמן קצוב! מילים וביטויים שרק בוגרות שרנסקי מבינות.', timer:true}
+  ]},
+  {name:'תמונות', color:'#64b5f6', tasks:[
+    {title:'איפה התמונה צולמה?', detail:'תמונה מא׳4 — איפה זה היה?', photo:'assets/a4.jpg', photoCaption:"א'4", answer:'בבית אבות / בנמל יפו'},
+    {title:'מאיזה אירוע התמונה?', detail:'תמונה מהארכיון — שבתיה? מחנה? מפגש? נחשו את האירוע והשנה.', photo:'randomCaption'},
+    {title:'מי חסרה בתמונה?', detail:'מי מהחברות לא מופיעה בתמונה — ואיפה היא הייתה באותו רגע? כל ניחוש עם סיפור מזכה בנקודות.', photo:'random'},
+    {title:'מה קורה בתמונה?', detail:'שחזרו מה קרה ברגע הצילום: איפה זה היה, מה עשיתן שם ומה קרה מיד אחר כך. מי שזוכרת פרט נוסף, מוסיפה.', photo:'random'},
+    {title:'באיזו שנה בערך צולמה התמונה?', detail:'נחשו את השנה והאירוע לפי הבגדים, המקום והפרצופים — ואז בדקו בתשובה.', photo:'randomCaption'},
+    {title:'מצאו בתמונה…', detail:'המנחה מתארת דמות או פרט בתמונה בלי להצביע עליו — הקבוצה צריכה למצוא אותו ולהצביע עליו ראשונה.', photo:'random'},
+    {title:'שחזרו את התמונה', detail:'העמידו את עצמכן כמו בתמונה — אותן תנוחות ואותם חיוכים. התמונה המשוחזרת תהיה המזכרת מהערב.', photo:'random'}
+  ]}
+];
+
+/* ---------- screen manager: exactly one screen visible ---------- */
+var currentScreen = 'home';
+function showScreen(name){
+  currentScreen = name;
+  /* leaving the task screen silences the song clip; coming back to the
+     same task keeps it loaded, paused where it stopped */
+  if(name !== 'task' && typeof stopSong === 'function') stopSong();
+  if(name !== 'clip' && typeof stopClip === 'function') stopClip();
+  document.querySelectorAll('.screen').forEach(function(s){
+    s.classList.toggle('active', s.id === 'screen-' + name);
+  });
+  document.querySelectorAll('#mainNav button').forEach(function(b){
+    if(b.getAttribute('data-screen') === name) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  /* task + scoring take the whole screen, without the nav */
+  document.body.classList.toggle('immersive', name === 'task' || name === 'award' || name === 'clip' || name === 'editor');
+  window.scrollTo(0, 0);
+  var head = document.querySelector('#screen-' + name + ' [tabindex="-1"]');
+  if(head) head.focus({preventScroll:true});
+}
+document.querySelectorAll('#mainNav button').forEach(function(b){
+  b.addEventListener('click', function(){ showScreen(b.getAttribute('data-screen')); });
+});
+document.getElementById('startBtn').addEventListener('click', function(){ showScreen('wheel'); });
+
+/* ---------- photos / gallery / lightbox ---------- */
+function polaroid(photo, i){
+  var fig = document.createElement('figure');
+  fig.className = 'polaroid';
+  fig.style.setProperty('--tilt', TILTS[i % TILTS.length] + 'deg');
+  var img = document.createElement('img');
+  /* no caption under the photo and none in the alt text either —
+     the caption is the answer to the photo task, so it stays hidden
+     until the host deliberately reveals it in the lightbox */
+  img.src = photo.src; img.alt = 'תמונה מהארכיון'; img.loading = 'lazy';
+  fig.appendChild(img);
+  fig.tabIndex = 0;
+  fig.setAttribute('role', 'button');
+  fig.setAttribute('aria-label', 'הגדלת תמונה מהארכיון');
+  fig.addEventListener('click', function(){ openLightbox(photo); });
+  fig.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openLightbox(photo); }
+  });
+  return fig;
+}
+var collage = document.getElementById('collage');
+[0, 3, 6, 11].forEach(function(idx, i){ collage.appendChild(polaroid(PHOTOS[idx], i)); });
+var galleryGrid = document.getElementById('galleryGrid');
+PHOTOS.forEach(function(photo, i){ galleryGrid.appendChild(polaroid(photo, i)); });
+
+var lightbox = document.getElementById('lightbox');
+var lightboxCaption = document.getElementById('lightboxCaption');
+var lightboxReveal = document.getElementById('lightboxReveal');
+function openLightbox(photo){
+  document.getElementById('lightboxImg').src = photo.src;
+  document.getElementById('lightboxImg').alt = 'תמונה מהארכיון';
+  /* caption starts hidden even in the enlarged view; only a deliberate
+     click by the host reveals it */
+  lightboxCaption.textContent = photo.caption;
+  lightboxCaption.classList.remove('show');
+  lightboxReveal.textContent = 'הצג כיתוב';
+  lightbox.classList.add('open');
+}
+lightboxReveal.addEventListener('click', function(){
+  var shown = lightboxCaption.classList.toggle('show');
+  lightboxReveal.textContent = shown ? 'הסתר כיתוב' : 'הצג כיתוב';
+});
+document.getElementById('lightboxClose').addEventListener('click', function(){ lightbox.classList.remove('open'); });
+lightbox.addEventListener('click', function(e){ if(e.target === lightbox) lightbox.classList.remove('open'); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') lightbox.classList.remove('open'); });
+
+/* ---------- teams & scoreboard ---------- */
+var teams = [
+  {name:"קבוצה א'", score:0}, {name:"קבוצה ב'", score:0},
+  {name:"קבוצה ג'", score:0}, {name:"קבוצה ד'", score:0}
+];
+var scoreGrid = document.getElementById('scoreGrid');
+var scoreStrip = document.getElementById('scoreStrip');
+
+function renderScoreStrip(){
+  scoreStrip.innerHTML = '';
+  teams.forEach(function(team){
+    var s = document.createElement('span');
+    s.appendChild(document.createTextNode((team.name || 'קבוצה') + ' · '));
+    var b = document.createElement('b');
+    b.textContent = team.score;
+    s.appendChild(b);
+    scoreStrip.appendChild(s);
+  });
+}
+function renderScores(){
+  scoreGrid.innerHTML = '';
+  var max = Math.max.apply(null, teams.map(function(t){ return t.score; }));
+  teams.forEach(function(team){
+    var card = document.createElement('div');
+    card.className = 'team' + (max > 0 && team.score === max ? ' leader' : '');
+    var badge = document.createElement('span');
+    badge.className = 'leader-badge'; badge.textContent = 'מובילה';
+    var input = document.createElement('input');
+    input.value = team.name; input.setAttribute('aria-label', 'שם הקבוצה');
+    input.addEventListener('input', function(){ team.name = input.value; renderScoreStrip(); });
+    var score = document.createElement('div');
+    score.className = 'score'; score.textContent = team.score;
+    var btns = document.createElement('div');
+    btns.className = 'score-btns';
+    [['+1', 1], ['+5', 5], ['−1', -1]].forEach(function(pair){
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = pair[0];
+      b.setAttribute('aria-label', pair[0] + ' נקודות ל' + team.name);
+      b.addEventListener('click', function(){
+        team.score = Math.max(0, team.score + pair[1]);
+        renderScores();
+      });
+      btns.appendChild(b);
+    });
+    card.appendChild(badge); card.appendChild(input);
+    card.appendChild(score); card.appendChild(btns);
+    scoreGrid.appendChild(card);
+  });
+  renderScoreStrip();
+}
+document.getElementById('addTeam').addEventListener('click', function(){
+  teams.push({name:'קבוצה ' + (teams.length + 1), score:0});
+  renderScores();
+});
+document.getElementById('resetScores').addEventListener('click', function(){
+  teams.forEach(function(t){ t.score = 0; });
+  renderScores();
+});
+document.getElementById('scoreToWheelBtn').addEventListener('click', function(){ showScreen('wheel'); });
+renderScores();
+
+/* ---------- wheel ---------- */
+var wheel = document.getElementById('wheel');
+var CX = 260, CY = 260, R = 248, SEG = 360 / TOPICS.length;
+function point(angleDeg, r){
+  var a = angleDeg * Math.PI / 180;
+  return [CX + r * Math.sin(a), CY - r * Math.cos(a)];
+}
+TOPICS.forEach(function(topic, i){
+  var a0 = i * SEG, a1 = (i + 1) * SEG;
+  var p0 = point(a0, R), p1 = point(a1, R);
+  var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', 'M' + CX + ',' + CY + ' L' + p0[0] + ',' + p0[1] +
+    ' A' + R + ',' + R + ' 0 0 1 ' + p1[0] + ',' + p1[1] + ' Z');
+  path.setAttribute('fill', topic.color);
+  path.setAttribute('stroke', '#fffaf0');
+  path.setAttribute('stroke-width', '4');
+  wheel.appendChild(path);
+
+  var mid = a0 + SEG / 2;
+  var tp = point(mid, R * 0.66);
+  var rot = mid - 90;
+  while(rot > 90) rot -= 180;
+  while(rot < -90) rot += 180;
+  var text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  text.setAttribute('x', tp[0]); text.setAttribute('y', tp[1]);
+  text.setAttribute('text-anchor', 'middle');
+  text.setAttribute('dominant-baseline', 'middle');
+  text.setAttribute('transform', 'rotate(' + rot + ' ' + tp[0] + ' ' + tp[1] + ')');
+  text.setAttribute('fill', '#2a1830');
+  text.setAttribute('font-family', 'Heebo, sans-serif');
+  text.setAttribute('font-weight', '900');
+  text.setAttribute('font-size', '37');
+  text.textContent = topic.name;
+  wheel.appendChild(text);
+});
+
+var chips = document.getElementById('topicChips');
+TOPICS.forEach(function(topic, i){
+  var b = document.createElement('button');
+  b.type = 'button'; b.textContent = topic.name; b.style.background = topic.color;
+  b.addEventListener('click', function(){ showTask(i); });
+  chips.appendChild(b);
+});
+
+var rotation = 0, spinning = false;
+var spinBtn = document.getElementById('spinBtn'), spinHint = document.getElementById('spinHint');
+spinBtn.addEventListener('click', function(){
+  if(spinning) return;
+  spinning = true;
+  document.body.classList.add('spinning');
+  spinBtn.disabled = true;
+  spinBtn.textContent = 'מסתובב…';
+  spinHint.textContent = 'הגלגל מסתובב…';
+  var winner = Math.floor(Math.random() * TOPICS.length);
+  var mid = winner * SEG + SEG / 2;
+  var jitter = (Math.random() - 0.5) * SEG * 0.7;
+  var target = 360 - mid + jitter;
+  var currentMod = ((rotation % 360) + 360) % 360;
+  var delta = ((target - currentMod) % 360 + 360) % 360;
+  rotation += 360 * 5 + delta;
+  wheel.style.transform = 'rotate(' + rotation + 'deg)';
+  var done = function(){
+    wheel.removeEventListener('transitionend', done);
+    if(!spinning) return;
+    spinning = false;
+    document.body.classList.remove('spinning');
+    spinBtn.disabled = false;
+    spinBtn.textContent = 'סובבו!';
+    spinHint.textContent = 'יצא: ' + TOPICS[winner].name + '!';
+    /* brief beat so everyone sees where the wheel stopped, then the task */
+    setTimeout(function(){ showTask(winner); }, 650);
+  };
+  wheel.addEventListener('transitionend', done);
+  setTimeout(done, 5800);
+});
+
+/* ---------- one task at a time, without repeats ----------
+   Each topic has its own shuffled deck: a task that was already shown
+   (including one that was skipped or swapped out) is not drawn again
+   until every task in that topic has been shown, and only then does a
+   new shuffled cycle begin. The first task of a new cycle is never the
+   last task of the previous one, so nothing repeats back-to-back. */
+function shuffledIndices(n){
+  var a = [], i, j, tmp;
+  for(i = 0; i < n; i++) a.push(i);
+  for(i = n - 1; i > 0; i--){
+    j = Math.floor(Math.random() * (i + 1));
+    tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+var taskDecks = {}, lastTaskIdx = {};
+function drawTask(topicIdx){
+  var topic = TOPICS[topicIdx];
+  /* edit mode can delete every task in a category; the game then
+     shows a placeholder instead of breaking */
+  if(!topic.tasks.length){
+    return {title:'אין משימות בקטגוריה זו', detail:'כל המשימות בקטגוריה נמחקו במצב העריכה. אפשר להוסיף משימה חדשה במצב העריכה למנחה, או לאפס למקור.'};
+  }
+  var deck = taskDecks[topicIdx];
+  if(!deck || deck.length === 0){
+    deck = shuffledIndices(topic.tasks.length);
+    if(topic.tasks.length > 1 && deck[deck.length - 1] === lastTaskIdx[topicIdx]){
+      var tmp = deck[deck.length - 1];
+      deck[deck.length - 1] = deck[0];
+      deck[0] = tmp;
+    }
+    taskDecks[topicIdx] = deck;
+  }
+  var idx = deck.pop();
+  lastTaskIdx[topicIdx] = idx;
+  return topic.tasks[idx];
+}
+/* random task photos follow the same rule: no photo repeats until
+   every archive photo has been drawn once */
+var photoDeck = [], lastPhotoSrc = null;
+function drawPhoto(){
+  if(photoDeck.length === 0){
+    photoDeck = shuffledIndices(PHOTOS.length);
+    if(PHOTOS.length > 1 && PHOTOS[photoDeck[photoDeck.length - 1]].src === lastPhotoSrc){
+      var tmp = photoDeck[photoDeck.length - 1];
+      photoDeck[photoDeck.length - 1] = photoDeck[0];
+      photoDeck[0] = tmp;
+    }
+  }
+  var p = PHOTOS[photoDeck.pop()];
+  lastPhotoSrc = p.src;
+  return p;
+}
+function markPhotoUsed(src){
+  lastPhotoSrc = src;
+  photoDeck = photoDeck.filter(function(i){ return PHOTOS[i].src !== src; });
+}
+/* song clips follow the same rule: every song task gets a different
+   clip, and no clip repeats until all of them have been played */
+var songDeck = [], lastSongSrc = null;
+function drawSong(){
+  if(songDeck.length === 0){
+    songDeck = shuffledIndices(SONGS.length);
+    if(SONGS.length > 1 && SONGS[songDeck[songDeck.length - 1]].src === lastSongSrc){
+      var tmp = songDeck[songDeck.length - 1];
+      songDeck[songDeck.length - 1] = songDeck[0];
+      songDeck[0] = tmp;
+    }
+  }
+  var s = SONGS[songDeck.pop()];
+  lastSongSrc = s.src;
+  return s;
+}
+
+/* ---------- song players ----------
+   Two players share one implementation: the playback (accompaniment
+   only, no words) that the task is played with, and the original
+   recording of the same passage, words included, which appears only
+   after the host reveals the answer. Starting one pauses the other,
+   so the two versions never overlap. */
+function fmtTime(s){
+  if(!isFinite(s) || s < 0) s = 0;
+  var m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+function makePlayer(ids, playLabel, pauseLabel, onPlay){
+  var root = document.getElementById(ids.root),
+      audio = document.getElementById(ids.audio),
+      playBtn = document.getElementById(ids.play),
+      iconPlay = document.getElementById(ids.iconPlay),
+      iconPause = document.getElementById(ids.iconPause),
+      bar = document.getElementById(ids.bar),
+      fill = document.getElementById(ids.fill),
+      nowEl = document.getElementById(ids.now),
+      totalEl = document.getElementById(ids.total);
+  function draw(){
+    var dur = audio.duration, now = audio.currentTime || 0;
+    fill.style.width = (dur && isFinite(dur) ? (now / dur * 100) : 0) + '%';
+    nowEl.textContent = fmtTime(now);
+    if(dur && isFinite(dur)){
+      totalEl.textContent = fmtTime(dur);
+      bar.setAttribute('aria-valuemax', Math.round(dur));
+    }
+    bar.setAttribute('aria-valuenow', Math.round(now));
+    var playing = !audio.paused && !audio.ended;
+    root.classList.toggle('playing', playing);
+    /* toggleAttribute, not .hidden — the hidden property does not
+       reflect to the attribute on SVG elements */
+    iconPlay.toggleAttribute('hidden', playing);
+    iconPause.toggleAttribute('hidden', !playing);
+    playBtn.setAttribute('aria-label', playing ? pauseLabel : playLabel);
+  }
+  function play(){
+    if(onPlay) onPlay();
+    if(audio.ended) audio.currentTime = 0;
+    var p = audio.play();
+    if(p && p.catch) p.catch(function(){});
+    draw();
+  }
+  var player = {
+    /* load a clip and show the player; re-showing the clip that is
+       already loaded keeps its place, unless force asks for a fresh
+       start (a new task that happens to draw the same song again) */
+    load: function(src, force){
+      player.stop();
+      if(force || audio.getAttribute('src') !== src){
+        audio.src = src;
+        audio.load();
+        fill.style.width = '0%';
+        nowEl.textContent = '0:00';
+        totalEl.textContent = '1:00';
+      }
+      root.hidden = false;
+      draw();
+    },
+    play: play,
+    stop: function(){
+      if(!audio.paused) audio.pause();
+      draw();
+    },
+    hide: function(){
+      player.stop();
+      root.hidden = true;
+    }
+  };
+  playBtn.addEventListener('click', function(){
+    if(audio.paused || audio.ended) play();
+    else { audio.pause(); draw(); }
+  });
+  document.getElementById(ids.restart).addEventListener('click', function(){
+    audio.currentTime = 0;
+    play();
+  });
+  bar.addEventListener('click', function(e){
+    var dur = audio.duration;
+    if(!dur || !isFinite(dur)) return;
+    var rect = bar.getBoundingClientRect();
+    /* the page is RTL, so the bar fills from the right edge */
+    var frac = (rect.right - e.clientX) / rect.width;
+    frac = Math.max(0, Math.min(1, frac));
+    audio.currentTime = frac * dur;
+    draw();
+  });
+  bar.addEventListener('keydown', function(e){
+    var dur = audio.duration;
+    if(!dur || !isFinite(dur)) return;
+    if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+      e.preventDefault();
+      var step = (e.key === 'ArrowLeft' ? 5 : -5); /* RTL: left = forward */
+      audio.currentTime = Math.max(0, Math.min(dur, audio.currentTime + step));
+      draw();
+    }
+  });
+  audio.addEventListener('timeupdate', draw);
+  audio.addEventListener('loadedmetadata', draw);
+  audio.addEventListener('play', draw);
+  audio.addEventListener('pause', draw);
+  audio.addEventListener('ended', draw);
+  return player;
+}
+var playbackPlayer = makePlayer(
+  {root:'songPlayer', audio:'songAudio', play:'playBtn', iconPlay:'iconPlay',
+   iconPause:'iconPause', bar:'playerBar', fill:'playerFill', now:'playerNow',
+   total:'playerTotal', restart:'restartBtn'},
+  'השמעת הפלייבק', 'השהיית הפלייבק',
+  function(){ origPlayer.stop(); });
+var origPlayer = makePlayer(
+  {root:'origPlayer', audio:'origAudio', play:'origPlayBtn', iconPlay:'origIconPlay',
+   iconPause:'origIconPause', bar:'origPlayerBar', fill:'origPlayerFill',
+   now:'origPlayerNow', total:'origPlayerTotal', restart:'origRestartBtn'},
+  'השמעת השיר המקורי עם המילים', 'השהיית השיר המקורי',
+  function(){ playbackPlayer.stop(); });
+/* leaving the task screen (or starting a clip) silences both versions */
+function stopSong(){
+  playbackPlayer.stop();
+  origPlayer.stop();
+}
+/* the original recording waiting behind the answer of the current
+   song task; null for every other task */
+var pendingOrig = null;
+function updateOrigPlayer(answerShown, force){
+  if(answerShown && pendingOrig){
+    document.getElementById('origLabel').textContent =
+      'השיר המקורי — עם המילים · ' + pendingOrig.name;
+    origPlayer.load(pendingOrig.orig, !!force);
+  } else {
+    /* before the reveal — and again if the host hides the answer —
+       the original is neither shown nor playing */
+    origPlayer.hide();
+  }
+}
+/* the "אמת וחובה" question from the original plan has no playback
+   and no set answer to reveal: the question comes first, the group
+   answers from memory, and only then does the host press this to
+   play the original song, words included, in the player above */
+var afterSongBtn = document.getElementById('afterSongBtn');
+afterSongBtn.addEventListener('click', function(){
+  if(!pendingOrig) return;
+  updateOrigPlayer(true, true);
+  origPlayer.play();
+  afterSongBtn.hidden = true;
+});
+var currentTopic = -1, currentTask = null;
+var tag = document.getElementById('missionTag'),
+    title = document.getElementById('missionTitle'),
+    detail = document.getElementById('missionDetail'),
+    photo = document.getElementById('missionPhoto'),
+    answer = document.getElementById('missionAnswer'),
+    revealBtn = document.getElementById('revealBtn'),
+    nextBtn = document.getElementById('nextBtn'),
+    taskTimerBtn = document.getElementById('taskTimerBtn');
+
+function showTask(topicIdx){
+  currentTopic = topicIdx;
+  var topic = TOPICS[topicIdx];
+  var task = drawTask(topicIdx);
+  currentTask = task;
+
+  tag.textContent = topic.name;
+  tag.style.setProperty('--tag', topic.color);
+  title.textContent = task.title || 'משימה';
+  detail.textContent = task.detail || '';
+  answer.classList.remove('show');
+  answer.textContent = '';
+
+  var answerText = task.answer || '';
+  var answerPrefix = 'התשובה: ';
+  photo.hidden = true; photo.removeAttribute('src');
+  playbackPlayer.hide();
+  /* the original recording belongs to one song task only, and only
+     after its answer is revealed; reset it for every task */
+  pendingOrig = null;
+  updateOrigPlayer(false);
+  afterSongBtn.hidden = true;
+  /* a clip belongs to one task only; reset it for every task so it
+     can never trail after a different song or photo */
+  pendingClip = null;
+  clipNeedsReveal = false;
+  clipPlayed = false;
+  updateClipButtons(false);
+  if(task.audio === 'random'){
+    /* a fresh playback clip for every song task, without repeats; its
+       name is the answer and stays hidden until the host reveals it */
+    var song = drawSong();
+    playbackPlayer.load(song.src, true);
+    /* the same passage in the original recording, words included,
+       waits behind the reveal (see updateOrigPlayer) */
+    pendingOrig = song;
+    /* an answer the host typed in edit mode wins over the drawn
+       song's name; with no typed answer, the song name is the answer */
+    if(!task.answer){
+      answerText = song.name;
+      answerPrefix = 'השיר / הדיסק: ';
+    }
+    if(song.clip){
+      pendingClip = CLIPS[song.clip];
+      /* the camp-clip button would reveal which song was played, so
+         it appears only after the answer is revealed */
+      clipNeedsReveal = true;
+    }
+  }
+  if(task.afterSong){
+    /* no playback for this question — only the question, and after
+       the group answers, the original song behind its button */
+    pendingOrig = {orig:task.afterSong, name:task.afterSongName};
+    afterSongBtn.hidden = false;
+  }
+  if(task.photo === 'random' || task.photo === 'randomCaption'){
+    var p = drawPhoto();
+    photo.src = p.src; photo.alt = 'תמונה מהארכיון'; photo.hidden = false;
+    /* as with songs: a typed answer wins, otherwise the drawn
+       photo's caption is the answer */
+    if(task.photo === 'randomCaption' && !task.answer) answerText = p.caption;
+    /* after some photo tasks: a clip of more photos from the same
+       event. When the event itself is the answer, the button waits
+       for the reveal; otherwise it shows at once with a generic
+       label that names no event */
+    if(topic.name === 'תמונות' && p.clip){
+      pendingClip = CLIPS[p.clip];
+      clipNeedsReveal = (task.photo === 'randomCaption');
+    }
+  } else if(task.photo){
+    /* a fixed task photo also counts as shown, so the random draw
+       will not serve the same photo again in this cycle */
+    markPhotoUsed(task.photo);
+    photo.src = task.photo; photo.alt = 'תמונה מהארכיון'; photo.hidden = false;
+  }
+
+  if(answerText){
+    answer.textContent = answerPrefix + answerText;
+    revealBtn.hidden = false;
+    revealBtn.textContent = 'הצג תשובה';
+  } else {
+    revealBtn.hidden = true;
+  }
+  nextBtn.hidden = topic.tasks.length < 2;
+  /* per-task timer length from edit mode, in seconds; 0 = no timer.
+     Tasks from before edit mode only carry timer:true, meaning a minute */
+  var taskSeconds = task.timerSeconds > 0 ? task.timerSeconds : (task.timer ? 60 : 0);
+  taskTimerBtn.hidden = !taskSeconds;
+  taskTimerBtn.textContent = taskSeconds ? 'פתיחת טיימר · ' + taskSeconds + ' שניות' : 'פתיחת טיימר';
+  /* now that this task's clip (if any) is known: show its button at
+     once only when it cannot give the answer away */
+  updateClipButtons(false);
+  if(pendingClip && !clipNeedsReveal) preloadClip();
+  renderScoreStrip();
+  showScreen('task');
+}
+revealBtn.addEventListener('click', function(){
+  var shown = answer.classList.toggle('show');
+  revealBtn.textContent = shown ? 'הסתר תשובה' : 'הצג תשובה';
+  /* only now, with the answer out, may a clip button that would give
+     the answer away appear, and with its specific label */
+  updateClipButtons(shown);
+  if(shown && pendingClip) preloadClip();
+  /* and only now may the original recording, words included, appear:
+     first the group reconstructs the words from the playback, then
+     everyone hears the real thing */
+  updateOrigPlayer(shown);
+});
+nextBtn.addEventListener('click', function(){ if(currentTopic >= 0) showTask(currentTopic); });
+document.getElementById('skipTaskBtn').addEventListener('click', function(){
+  pendingClip = null; clipNeedsReveal = false; clipPlayed = false; updateClipButtons(false);
+  pendingOrig = null; updateOrigPlayer(false); afterSongBtn.hidden = true;
+  spinHint.textContent = 'לחצו על מרכז הגלגל לסיבוב הבא';
+  showScreen('wheel');
+});
+taskTimerBtn.addEventListener('click', function(){
+  /* the timer opens preset to this task's own length from edit mode */
+  if(currentTask && typeof setTimerDuration === 'function'){
+    var secs = currentTask.timerSeconds > 0 ? currentTask.timerSeconds : (currentTask.timer ? 60 : 0);
+    if(secs) setTimerDuration(secs);
+  }
+  document.getElementById('timerBackBtn').hidden = false;
+  showScreen('timer');
+});
+document.getElementById('timerBackBtn').addEventListener('click', function(){
+  document.getElementById('timerBackBtn').hidden = true;
+  showScreen('task');
+});
+
+/* ---------- photo clips: full-screen slideshow + music, after a task ----------
+   pendingClip is the CLIPS entry offered after the current task (or
+   null); activeClip is the one actually playing. clipNeedsReveal is
+   true when naming/showing the clip would give the task's answer
+   away, so its button waits until the host reveals the answer. */
+var pendingClip = null, activeClip = null, clipNeedsReveal = false;
+var clipPlayed = false, clipFromAward = false;
+var taskClipBtn = document.getElementById('taskClipBtn'),
+    awardClipBtn = document.getElementById('awardClipBtn'),
+    clipAudio = document.getElementById('clipAudio'),
+    clipSlides = [document.getElementById('clipSlideA'), document.getElementById('clipSlideB')],
+    clipDots = document.getElementById('clipDots'),
+    clipProgressFill = document.getElementById('clipProgressFill'),
+    clipNow = document.getElementById('clipNow'),
+    clipTotal = document.getElementById('clipTotal'),
+    clipCount = document.getElementById('clipCount'),
+    clipPauseBtn = document.getElementById('clipPauseBtn');
+var clipSlide = 0, clipFront = 0, clipTimer = null;
+
+function clipBtnLabel(specific){
+  if(!pendingClip) return '▶ לקליפ התמונות';
+  var name = specific ? pendingClip.name : 'קליפ תמונות מהאירוע';
+  return clipPlayed ? '▶ שוב את ' + name : '▶ ל' + name;
+}
+function updateClipButtons(answerShown){
+  /* once the clip has played, its title is out anyway, so the button
+     stays even if the host hides the answer again */
+  taskClipBtn.hidden = !(pendingClip && (answerShown || !clipNeedsReveal || clipPlayed));
+  /* before the answer is out, the label names no event and no song */
+  taskClipBtn.textContent = clipBtnLabel(answerShown || clipPlayed);
+  awardClipBtn.hidden = !pendingClip;
+  awardClipBtn.textContent = clipBtnLabel(true);
+}
+function preloadClip(){
+  if(!pendingClip) return;
+  if(!pendingClip.preloaded){
+    pendingClip.preloaded = true;
+    pendingClip.photos.forEach(function(src){ var im = new Image(); im.src = src; });
+  }
+  if(clipAudio.getAttribute('src') !== pendingClip.audio){
+    clipAudio.src = pendingClip.audio;
+    clipAudio.preload = 'auto';
+    clipAudio.load();
+  }
+}
+function showClipSlide(idx){
+  var photos = activeClip.photos;
+  clipSlide = ((idx % photos.length) + photos.length) % photos.length;
+  var next = clipSlides[1 - clipFront], cur = clipSlides[clipFront];
+  var img = next.querySelector('img');
+  img.src = photos[clipSlide];
+  next.style.setProperty('--bg', 'url("' + photos[clipSlide] + '")');
+  /* restart the Ken Burns drift on the incoming photo, alternating
+     direction so consecutive photos do not move the same way */
+  img.classList.remove('kb-a', 'kb-b');
+  void img.offsetWidth;
+  img.classList.add(clipSlide % 2 ? 'kb-b' : 'kb-a');
+  next.classList.add('on');
+  cur.classList.remove('on');
+  clipFront = 1 - clipFront;
+  Array.prototype.forEach.call(clipDots.children, function(dot, i){
+    dot.classList.toggle('on', i === clipSlide);
+  });
+  clipCount.textContent = 'תמונה ' + (clipSlide + 1) + ' מתוך ' + photos.length;
+}
+function drawClipProgress(){
+  var dur = clipAudio.duration, now = clipAudio.currentTime || 0;
+  clipProgressFill.style.width = (dur && isFinite(dur) ? (now / dur * 100) : 0) + '%';
+  clipNow.textContent = fmtTime(now);
+  if(dur && isFinite(dur)) clipTotal.textContent = fmtTime(dur);
+  clipPauseBtn.textContent = (clipAudio.paused || clipAudio.ended) ? 'המשך' : 'השהיה';
+}
+function startClipTimer(){
+  stopClipTimer();
+  clipTimer = setInterval(function(){ showClipSlide(clipSlide + 1); }, activeClip.slideMs);
+}
+function stopClipTimer(){
+  if(clipTimer){ clearInterval(clipTimer); clipTimer = null; }
+}
+function stopClip(){
+  stopClipTimer();
+  if(!clipAudio.paused) clipAudio.pause();
+}
+function startClip(fromAward){
+  if(!pendingClip) return;
+  activeClip = pendingClip;
+  clipFromAward = !!fromAward;
+  clipPlayed = true;
+  preloadClip();
+  stopSong();
+  document.getElementById('clipTitle').textContent = activeClip.title;
+  document.getElementById('clipSubtitle').textContent = activeClip.subtitle;
+  document.getElementById('screen-clip').setAttribute('aria-label', activeClip.name);
+  clipDots.innerHTML = '';
+  activeClip.photos.forEach(function(){ clipDots.appendChild(document.createElement('i')); });
+  showScreen('clip');
+  /* first photo appears at once, then they crossfade every few seconds
+     and loop until the music ends or the host skips */
+  clipSlides.forEach(function(slide){
+    slide.classList.remove('on');
+    var im = slide.querySelector('img');
+    im.classList.remove('kb-a', 'kb-b'); im.removeAttribute('src');
+  });
+  clipFront = 1; /* so showClipSlide brings in the first layer */
+  showClipSlide(0);
+  clipAudio.currentTime = 0;
+  var p = clipAudio.play();
+  if(p && p.catch) p.catch(function(){ drawClipProgress(); });
+  startClipTimer();
+  drawClipProgress();
+  updateClipButtons(true);
+}
+function finishClip(){
+  stopClip();
+  if(clipFromAward){
+    /* came from the scoring screen: return there, keeping any points
+       already given this round */
+    renderAward();
+    updateClipButtons(true);
+    showScreen('award');
+  } else {
+    goToAward();
+  }
+}
+taskClipBtn.addEventListener('click', function(){ startClip(false); });
+awardClipBtn.addEventListener('click', function(){ startClip(true); });
+document.getElementById('clipEndBtn').addEventListener('click', finishClip);
+document.getElementById('clipBackBtn').addEventListener('click', function(){
+  stopClip();
+  if(clipFromAward){ renderAward(); updateClipButtons(true); showScreen('award'); }
+  else showScreen('task');
+});
+clipPauseBtn.addEventListener('click', function(){
+  if(clipAudio.paused || clipAudio.ended){
+    if(clipAudio.ended){ clipAudio.currentTime = 0; showClipSlide(0); }
+    var p = clipAudio.play();
+    if(p && p.catch) p.catch(function(){});
+    startClipTimer();
+  } else {
+    clipAudio.pause();
+    stopClipTimer();
+  }
+  drawClipProgress();
+});
+clipAudio.addEventListener('timeupdate', drawClipProgress);
+clipAudio.addEventListener('loadedmetadata', drawClipProgress);
+clipAudio.addEventListener('play', drawClipProgress);
+clipAudio.addEventListener('pause', drawClipProgress);
+clipAudio.addEventListener('ended', function(){
+  drawClipProgress();
+  if(currentScreen === 'clip') finishClip();
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && currentScreen === 'clip') finishClip();
+});
+
+/* ---------- scoring after each task: host chooses who gets how much ---------- */
+var awardList = document.getElementById('awardList');
+var roundAwards = [];
+
+function renderAward(){
+  awardList.innerHTML = '';
+  teams.forEach(function(team, idx){
+    var row = document.createElement('div');
+    row.className = 'award-team' + (roundAwards[idx] > 0 ? ' got' : '');
+
+    var who = document.createElement('div');
+    who.className = 'who';
+    var name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = team.name || 'קבוצה';
+    var badge = document.createElement('span');
+    badge.className = 'round-badge';
+    badge.textContent = '+' + roundAwards[idx] + ' בסבב זה';
+    name.appendChild(badge);
+    var total = document.createElement('div');
+    total.className = 'total';
+    total.appendChild(document.createTextNode('סך הכול: '));
+    var tb = document.createElement('b');
+    tb.textContent = team.score;
+    total.appendChild(tb);
+    who.appendChild(name); who.appendChild(total);
+
+    var pts = document.createElement('div');
+    pts.className = 'pts';
+    [1, 3, 5].forEach(function(n){
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = '+' + n;
+      b.setAttribute('aria-label', 'לתת ' + n + ' נקודות ל' + (team.name || 'קבוצה'));
+      b.addEventListener('click', function(){
+        team.score += n;
+        roundAwards[idx] += n;
+        renderScores();
+        renderAward();
+      });
+      pts.appendChild(b);
+    });
+    var undo = document.createElement('button');
+    undo.type = 'button'; undo.className = 'undo'; undo.textContent = '−1';
+    undo.disabled = roundAwards[idx] <= 0;
+    undo.setAttribute('aria-label', 'להוריד נקודה מ' + (team.name || 'קבוצה'));
+    undo.addEventListener('click', function(){
+      if(roundAwards[idx] <= 0) return;
+      team.score = Math.max(0, team.score - 1);
+      roundAwards[idx] -= 1;
+      renderScores();
+      renderAward();
+    });
+    pts.appendChild(undo);
+
+    row.appendChild(who); row.appendChild(pts);
+    awardList.appendChild(row);
+  });
+}
+function goToAward(){
+  roundAwards = teams.map(function(){ return 0; });
+  var topicName = currentTopic >= 0 ? TOPICS[currentTopic].name : '';
+  document.getElementById('awardRecap').textContent =
+    currentTask ? ('המשימה שהסתיימה: ' + topicName + ' · ' + currentTask.title) : '';
+  renderAward();
+  /* if this task had a clip and it was not watched yet (or the host
+     wants it again), it stays on offer here — the task is over, so
+     the button no longer gives anything away */
+  updateClipButtons(true);
+  showScreen('award');
+}
+document.getElementById('finishTaskBtn').addEventListener('click', goToAward);
+document.getElementById('awardDoneBtn').addEventListener('click', function(){
+  pendingClip = null; clipNeedsReveal = false; clipPlayed = false; updateClipButtons(false);
+  spinHint.textContent = 'לחצו על מרכז הגלגל לסיבוב הבא';
+  showScreen('wheel');
+});
+document.getElementById('awardScoreBtn').addEventListener('click', function(){
+  pendingClip = null; clipNeedsReveal = false; clipPlayed = false; updateClipButtons(false);
+  showScreen('score');
+});
+
+/* ---------- timer ---------- */
+var totalSeconds = 60, remaining = 60, timerId = null, audioCtx = null;
+var display = document.getElementById('timerDisplay'),
+    bar = document.getElementById('timerBar'),
+    toggle = document.getElementById('timerToggle');
+
+function fmt(s){
+  var m = Math.floor(s / 60), sec = s % 60;
+  return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+function drawTimer(){
+  display.textContent = fmt(remaining);
+  display.classList.toggle('urgent', remaining <= 10 && remaining > 0);
+  bar.style.width = (totalSeconds ? (remaining / totalSeconds * 100) : 0) + '%';
+  bar.style.background = remaining <= 10 ? 'var(--pink)' : 'var(--teal)';
+}
+function stopTimer(){
+  if(timerId){ clearInterval(timerId); timerId = null; }
+  toggle.textContent = remaining === 0 ? 'שוב מההתחלה' : 'התחלה';
+}
+/* set the timer to a task's own length (edit mode, in seconds);
+   a preset chip lights up only when the length matches it exactly */
+function setTimerDuration(seconds){
+  stopTimer();
+  totalSeconds = remaining = Math.max(1, Math.min(3600, parseInt(seconds, 10) || 60));
+  document.querySelectorAll('.preset').forEach(function(b){
+    b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-seconds'), 10) === totalSeconds ? 'true' : 'false');
+  });
+  drawTimer();
+}
+function beep(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    [0, 0.25, 0.5].forEach(function(offset){
+      var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.frequency.value = 880; osc.type = 'sine';
+      gain.gain.setValueAtTime(0.22, audioCtx.currentTime + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + 0.22);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + offset);
+      osc.stop(audioCtx.currentTime + offset + 0.24);
+    });
+  }catch(e){}
+}
+toggle.addEventListener('click', function(){
+  if(timerId){ stopTimer(); toggle.textContent = 'המשך'; return; }
+  if(remaining === 0) remaining = totalSeconds;
+  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  toggle.textContent = 'השהיה';
+  timerId = setInterval(function(){
+    remaining -= 1;
+    if(remaining <= 0){
+      remaining = 0; drawTimer(); stopTimer(); beep();
+      display.textContent = 'נגמר הזמן!';
+      return;
+    }
+    drawTimer();
+  }, 1000);
+});
+document.getElementById('timerReset').addEventListener('click', function(){
+  stopTimer(); remaining = totalSeconds; drawTimer();
+});
+document.querySelectorAll('.preset').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.preset').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); });
+    btn.setAttribute('aria-pressed', 'true');
+    stopTimer();
+    totalSeconds = remaining = parseInt(btn.getAttribute('data-seconds'), 10);
+    drawTimer();
+  });
+});
+drawTimer();
+
+/* ---------- host edit mode ----------
+   Every task in every category, editable: title/question, task text,
+   answer and timer length in seconds (0 = no timer), plus adding,
+   duplicating, reordering and deleting tasks. Edits are saved in
+   this browser (localStorage) and the game plays the edited set;
+   export/import JSON moves the set to another device or into the
+   code on GitHub, and reset restores the original 49 tasks.
+   Reached from the discreet button on the opening screen or with
+   ?edit=1 — deliberately not in the game navigation. */
+var TASKS_STORAGE_KEY = 'sharansky-game-tasks-v1';
+var storageOk = true;
+
+function sanitizeTask(t){
+  if(!t || typeof t !== 'object') return null;
+  var out = {
+    title: typeof t.title === 'string' ? t.title : '',
+    detail: typeof t.detail === 'string' ? t.detail : ''
+  };
+  if(typeof t.answer === 'string' && t.answer.trim()) out.answer = t.answer;
+  var secs = parseInt(t.timerSeconds, 10);
+  if(isNaN(secs)) secs = t.timer ? 60 : 0;
+  secs = Math.max(0, Math.min(3600, secs));
+  out.timerSeconds = secs;
+  if(secs > 0) out.timer = true;
+  /* attached media is not edited here, but it must survive an
+     export/import round-trip untouched */
+  if(t.audio === 'random') out.audio = 'random';
+  if(typeof t.photo === 'string' && t.photo) out.photo = t.photo;
+  if(typeof t.photoCaption === 'string' && t.photoCaption) out.photoCaption = t.photoCaption;
+  if(typeof t.afterSong === 'string' && t.afterSong) out.afterSong = t.afterSong;
+  if(typeof t.afterSongName === 'string' && t.afterSongName) out.afterSongName = t.afterSongName;
+  return out;
+}
+function snapshotTopics(){
+  return TOPICS.map(function(topic){
+    return {name:topic.name, color:topic.color, tasks:topic.tasks.map(sanitizeTask)};
+  });
+}
+/* the original set, captured before any saved edits are applied */
+var DEFAULT_TOPICS = snapshotTopics();
+/* normalize the live set too, so every task carries timerSeconds */
+DEFAULT_TOPICS.forEach(function(topic, i){
+  TOPICS[i].tasks = topic.tasks.map(function(t){ return sanitizeTask(t); });
+});
+
+function exportData(){
+  return {
+    version: 1,
+    game: 'מפגש בוגרות שרנסקי — משחק הגלגל',
+    exportedAt: new Date().toISOString(),
+    topics: snapshotTopics()
+  };
+}
+function isModified(){
+  return JSON.stringify(snapshotTopics()) !== JSON.stringify(DEFAULT_TOPICS);
+}
+function totalTaskCount(){
+  return TOPICS.reduce(function(n, topic){ return n + topic.tasks.length; }, 0);
+}
+/* apply an imported/saved set onto the fixed seven categories,
+   matched by category name when possible, else by position */
+function applyTopicsData(data){
+  var list = null;
+  if(Array.isArray(data)) list = data;
+  else if(data && Array.isArray(data.topics)) list = data.topics;
+  if(!list || !list.length) return false;
+  var applied = 0;
+  TOPICS.forEach(function(topic, i){
+    var src = null;
+    for(var j = 0; j < list.length; j++){
+      if(list[j] && list[j].name === topic.name){ src = list[j]; break; }
+    }
+    if(!src) src = list[i];
+    if(src && Array.isArray(src.tasks)){
+      topic.tasks = src.tasks.map(sanitizeTask).filter(function(t){ return t; });
+      applied++;
+    }
+  });
+  if(!applied) return false;
+  /* decks hold indices into the old set; start the draw fresh */
+  taskDecks = {}; lastTaskIdx = {};
+  return true;
+}
+function saveTasks(){
+  try{
+    localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(exportData()));
+    storageOk = true;
+  }catch(e){
+    /* private mode / blocked storage: edits still work for this
+       session, and export JSON is the way to keep them */
+    storageOk = false;
+  }
+  updateEditorStatus();
+}
+function loadSavedTasks(){
+  try{
+    var raw = localStorage.getItem(TASKS_STORAGE_KEY);
+    if(raw) applyTopicsData(JSON.parse(raw));
+  }catch(e){ storageOk = false; }
+}
+loadSavedTasks();
+
+var editorList = document.getElementById('editorList'),
+    editorStatus = document.getElementById('editorStatus'),
+    editorMsg = document.getElementById('editorMsg'),
+    editorSearch = document.getElementById('editorSearch'),
+    editorEmpty = document.getElementById('editorEmpty'),
+    ioText = document.getElementById('ioText');
+
+function editorMessage(text, isError){
+  editorMsg.textContent = text || '';
+  editorMsg.classList.toggle('error', !!isError);
+}
+function updateEditorStatus(){
+  var parts = [];
+  parts.push('סך הכול ' + totalTaskCount() + ' משימות ב־' + TOPICS.length + ' קטגוריות');
+  parts.push(isModified() ? 'יש שינויים מהגרסה המקורית' : 'זו הגרסה המקורית');
+  parts.push(storageOk
+    ? 'השינויים נשמרים אוטומטית בדפדפן הזה'
+    : 'הדפדפן חסם שמירה מקומית — ייצאו JSON כדי לא לאבד שינויים');
+  editorStatus.innerHTML = '';
+  parts.forEach(function(part, i){
+    if(i) editorStatus.appendChild(document.createTextNode(' · '));
+    var b = document.createElement(i === 0 ? 'b' : 'span');
+    b.textContent = part;
+    editorStatus.appendChild(b);
+  });
+}
+function refreshIoText(){
+  ioText.value = JSON.stringify(exportData(), null, 2);
+}
+
+function taskBadges(task){
+  var badges = [];
+  if(task.answer) badges.push({text:'תשובה', has:true});
+  else if(task.audio === 'random') badges.push({text:'תשובה: שם השיר', has:true});
+  else if(task.photo === 'randomCaption') badges.push({text:'תשובה: כיתוב התמונה', has:true});
+  else badges.push({text:'בלי תשובה', has:false});
+  if(task.timerSeconds > 0) badges.push({text:'טיימר ' + task.timerSeconds + ' שנ׳', has:true});
+  if(task.audio === 'random') badges.push({text:'פלייבק שיר', has:false});
+  if(task.afterSong) badges.push({text:'שיר אחרי התשובה', has:false});
+  if(task.photo) badges.push({text:'תמונה', has:false});
+  return badges;
+}
+function mediaNote(task){
+  if(task.audio === 'random') return '🎵 למשימה מצורף פלייבק שיר אקראי בלי מילים, והשיר המקורי עם המילים מופיע אחרי חשיפת התשובה.';
+  if(task.afterSong) return '🎵 למשימה מצורף השיר ״' + (task.afterSongName || '') + '״, שמתנגן אחרי שהקבוצה עונה.';
+  if(task.photo === 'random' || task.photo === 'randomCaption') return '📷 למשימה מצורפת תמונה אקראית מהארכיון.';
+  if(task.photo) return '📷 למשימה מצורפת תמונה קבועה מהארכיון.';
+  return '';
+}
+function answerHint(task){
+  if(task.audio === 'random') return 'ריק = שם השיר שהוגרל יוצג כתשובה. אם תכתבו כאן תשובה, היא תוצג במקומו.';
+  if(task.photo === 'randomCaption') return 'ריק = כיתוב התמונה שהוגרלה יוצג כתשובה. אם תכתבו כאן תשובה, היא תוצג במקומו.';
+  return 'ריק = אין תשובה מוגדרת, משימה פתוחה שהמנחה שופטת.';
+}
+
+function makeField(labelText, control, hintText){
+  var wrap = document.createElement('div');
+  wrap.className = 'editor-field';
+  var label = document.createElement('label');
+  label.textContent = labelText;
+  wrap.appendChild(label);
+  wrap.appendChild(control);
+  if(hintText){
+    var hint = document.createElement('p');
+    hint.className = 'hint';
+    hint.textContent = hintText;
+    wrap.appendChild(hint);
+  }
+  return wrap;
+}
+
+/* render the whole editor; openKey ("topicIdx:taskIdx") is the card
+   to leave open, and scroll position + other open cards survive */
+function renderEditor(openKey){
+  var scrollY = window.scrollY;
+  var openKeys = {};
+  editorList.querySelectorAll('.editor-task[open]').forEach(function(card){
+    openKeys[card.getAttribute('data-key')] = true;
+  });
+  if(openKey) openKeys[openKey] = true;
+
+  editorList.innerHTML = '';
+  TOPICS.forEach(function(topic, ti){
+    var section = document.createElement('section');
+    section.className = 'editor-cat';
+    section.setAttribute('data-cat', ti);
+
+    var head = document.createElement('div');
+    head.className = 'editor-cat-head';
+    var dot = document.createElement('span');
+    dot.className = 'dot'; dot.style.background = topic.color;
+    var h3 = document.createElement('h3');
+    h3.textContent = topic.name;
+    var count = document.createElement('span');
+    count.className = 'count';
+    count.textContent = topic.tasks.length + ' משימות';
+    var spacer = document.createElement('span');
+    spacer.className = 'spacer';
+    var addBtn = document.createElement('button');
+    addBtn.type = 'button'; addBtn.className = 'btn';
+    addBtn.textContent = '+ הוספת משימה';
+    addBtn.addEventListener('click', function(){
+      topic.tasks.push({title:'משימה חדשה', detail:'', timerSeconds:0});
+      saveTasks();
+      renderEditor(ti + ':' + (topic.tasks.length - 1));
+      editorMessage('נוספה משימה חדשה בקטגוריית ' + topic.name + '. ערכו אותה כאן למטה.');
+      var card = editorList.querySelector('[data-key="' + ti + ':' + (topic.tasks.length - 1) + '"]');
+      if(card){
+        card.scrollIntoView({block:'center'});
+        var input = card.querySelector('.f-title');
+        if(input){ input.focus(); input.select(); }
+      }
+    });
+    head.appendChild(dot); head.appendChild(h3); head.appendChild(count);
+    head.appendChild(spacer); head.appendChild(addBtn);
+    section.appendChild(head);
+
+    topic.tasks.forEach(function(task, idx){
+      var key = ti + ':' + idx;
+      var card = document.createElement('details');
+      card.className = 'editor-task';
+      card.setAttribute('data-key', key);
+      if(openKeys[key]) card.open = true;
+
+      var summary = document.createElement('summary');
+      var num = document.createElement('span');
+      num.className = 'num'; num.textContent = idx + 1;
+      var sumTitle = document.createElement('span');
+      sumTitle.className = 'sum-title';
+      sumTitle.textContent = task.title || '(בלי כותרת)';
+      var badges = document.createElement('span');
+      badges.className = 'badges';
+      function drawBadges(){
+        badges.innerHTML = '';
+        taskBadges(task).forEach(function(b){
+          var s = document.createElement('span');
+          s.className = 'badge' + (b.has ? ' has' : '');
+          s.textContent = b.text;
+          badges.appendChild(s);
+        });
+      }
+      drawBadges();
+      var chev = document.createElement('span');
+      chev.className = 'chev'; chev.textContent = '▾';
+      chev.setAttribute('aria-hidden', 'true');
+      summary.appendChild(num); summary.appendChild(sumTitle);
+      summary.appendChild(badges); summary.appendChild(chev);
+      card.appendChild(summary);
+
+      var body = document.createElement('div');
+      body.className = 'editor-task-body';
+
+      var titleInput = document.createElement('input');
+      titleInput.type = 'text'; titleInput.className = 'f-title';
+      titleInput.value = task.title || '';
+      titleInput.placeholder = 'כותרת / שאלה';
+      titleInput.setAttribute('aria-label', 'כותרת המשימה');
+      titleInput.addEventListener('input', function(){
+        task.title = titleInput.value;
+        sumTitle.textContent = task.title || '(בלי כותרת)';
+        saveTasks();
+      });
+      body.appendChild(makeField('כותרת / שאלה', titleInput));
+
+      var detailInput = document.createElement('textarea');
+      detailInput.value = task.detail || '';
+      detailInput.placeholder = 'טקסט המשימה כפי שיוצג לקבוצה';
+      detailInput.setAttribute('aria-label', 'טקסט המשימה');
+      detailInput.addEventListener('input', function(){
+        task.detail = detailInput.value;
+        saveTasks();
+      });
+      body.appendChild(makeField('טקסט המשימה', detailInput));
+
+      var answerInput = document.createElement('input');
+      answerInput.type = 'text';
+      answerInput.value = task.answer || '';
+      answerInput.placeholder = 'תשובה (לא חובה)';
+      answerInput.setAttribute('aria-label', 'תשובה');
+      answerInput.addEventListener('input', function(){
+        if(answerInput.value.trim()) task.answer = answerInput.value;
+        else delete task.answer;
+        drawBadges();
+        saveTasks();
+      });
+      body.appendChild(makeField('תשובה', answerInput, answerHint(task)));
+
+      /* timer length in seconds, 0 = no timer, with quick chips */
+      var timerWrap = document.createElement('div');
+      timerWrap.className = 'editor-field';
+      var timerLabel = document.createElement('label');
+      timerLabel.textContent = 'זמן בטיימר (שניות)';
+      timerWrap.appendChild(timerLabel);
+      var timerRow = document.createElement('div');
+      timerRow.className = 'editor-timer-row';
+      var timerInput = document.createElement('input');
+      timerInput.type = 'number';
+      timerInput.min = '0'; timerInput.max = '3600'; timerInput.step = '5';
+      timerInput.value = task.timerSeconds || 0;
+      timerInput.setAttribute('aria-label', 'זמן בטיימר בשניות, 0 פירושו בלי טיימר');
+      var chips = document.createElement('div');
+      chips.className = 'timer-chips';
+      function drawChips(){
+        chips.querySelectorAll('button').forEach(function(b){
+          b.setAttribute('aria-pressed',
+            parseInt(b.getAttribute('data-secs'), 10) === (task.timerSeconds || 0) ? 'true' : 'false');
+        });
+      }
+      function setTaskSeconds(secs){
+        secs = Math.max(0, Math.min(3600, parseInt(secs, 10) || 0));
+        task.timerSeconds = secs;
+        if(secs > 0) task.timer = true; else delete task.timer;
+        timerInput.value = secs;
+        drawChips(); drawBadges(); saveTasks();
+      }
+      [[0, 'בלי טיימר'], [30, '30 שנ׳'], [60, 'דקה'], [90, 'דקה וחצי'], [120, '2 דקות']].forEach(function(pair){
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = pair[1];
+        b.setAttribute('data-secs', pair[0]);
+        b.addEventListener('click', function(){ setTaskSeconds(pair[0]); });
+        chips.appendChild(b);
+      });
+      timerInput.addEventListener('input', function(){ setTaskSeconds(timerInput.value); });
+      timerInput.addEventListener('change', function(){ timerInput.value = task.timerSeconds || 0; });
+      drawChips();
+      timerRow.appendChild(timerInput);
+      timerRow.appendChild(chips);
+      timerWrap.appendChild(timerRow);
+      var timerHint = document.createElement('p');
+      timerHint.className = 'hint';
+      timerHint.textContent = '0 = בלי טיימר. כשיש זמן, במסך המשימה יופיע כפתור טיימר שייפתח בדיוק על הזמן הזה.';
+      timerWrap.appendChild(timerHint);
+      body.appendChild(timerWrap);
+
+      var note = mediaNote(task);
+      if(note){
+        var noteEl = document.createElement('p');
+        noteEl.className = 'editor-media-note';
+        noteEl.textContent = note;
+        body.appendChild(noteEl);
+      }
+
+      var actions = document.createElement('div');
+      actions.className = 'editor-task-actions';
+      function actionBtn(text, label, fn){
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn'; b.textContent = text;
+        if(label) b.setAttribute('aria-label', label);
+        b.addEventListener('click', fn);
+        return b;
+      }
+      var upBtn = actionBtn('↑', 'העברת המשימה למעלה', function(){
+        if(idx === 0) return;
+        var tmp = topic.tasks[idx - 1];
+        topic.tasks[idx - 1] = task; topic.tasks[idx] = tmp;
+        saveTasks(); renderEditor(ti + ':' + (idx - 1));
+      });
+      upBtn.disabled = idx === 0;
+      var downBtn = actionBtn('↓', 'העברת המשימה למטה', function(){
+        if(idx >= topic.tasks.length - 1) return;
+        var tmp = topic.tasks[idx + 1];
+        topic.tasks[idx + 1] = task; topic.tasks[idx] = tmp;
+        saveTasks(); renderEditor(ti + ':' + (idx + 1));
+      });
+      downBtn.disabled = idx >= topic.tasks.length - 1;
+      var dupBtn = actionBtn('שכפול', null, function(){
+        topic.tasks.splice(idx + 1, 0, sanitizeTask(JSON.parse(JSON.stringify(task))));
+        saveTasks(); renderEditor(ti + ':' + (idx + 1));
+        editorMessage('המשימה שוכפלה. העותק פתוח לעריכה.');
+      });
+      var delBtn = actionBtn('מחיקה', null, function(){
+        if(delBtn.getAttribute('data-armed') !== '1'){
+          delBtn.setAttribute('data-armed', '1');
+          delBtn.textContent = 'למחוק בוודאות?';
+          delBtn.classList.add('danger-armed');
+          setTimeout(function(){
+            delBtn.removeAttribute('data-armed');
+            delBtn.textContent = 'מחיקה';
+            delBtn.classList.remove('danger-armed');
+          }, 3500);
+          return;
+        }
+        topic.tasks.splice(idx, 1);
+        saveTasks(); renderEditor();
+        editorMessage('המשימה נמחקה מקטגוריית ' + topic.name + '.');
+      });
+      var actSpacer = document.createElement('span');
+      actSpacer.className = 'spacer';
+      actions.appendChild(upBtn); actions.appendChild(downBtn);
+      actions.appendChild(dupBtn); actions.appendChild(actSpacer);
+      actions.appendChild(delBtn);
+      body.appendChild(actions);
+
+      card.appendChild(body);
+      section.appendChild(card);
+    });
+
+    if(!topic.tasks.length){
+      var empty = document.createElement('p');
+      empty.className = 'editor-empty';
+      empty.textContent = 'אין משימות בקטגוריה זו. הוסיפו משימה בכפתור למעלה.';
+      section.appendChild(empty);
+    }
+    editorList.appendChild(section);
+  });
+
+  applyEditorFilter();
+  updateEditorStatus();
+  window.scrollTo(0, scrollY);
+}
+
+function applyEditorFilter(){
+  var q = editorSearch.value.trim();
+  var anyVisible = false;
+  editorList.querySelectorAll('.editor-cat').forEach(function(section){
+    var ti = parseInt(section.getAttribute('data-cat'), 10);
+    var catVisible = false;
+    section.querySelectorAll('.editor-task').forEach(function(card){
+      var idx = parseInt(card.getAttribute('data-key').split(':')[1], 10);
+      var task = TOPICS[ti].tasks[idx];
+      var hay = (TOPICS[ti].name + ' ' + (task.title || '') + ' ' +
+                 (task.detail || '') + ' ' + (task.answer || ''));
+      var show = !q || hay.indexOf(q) !== -1;
+      card.style.display = show ? '' : 'none';
+      if(show){ catVisible = true; anyVisible = true; }
+    });
+    section.style.display = catVisible || !q ? '' : 'none';
+  });
+  editorEmpty.hidden = anyVisible;
+}
+editorSearch.addEventListener('input', applyEditorFilter);
+
+function openEditor(){
+  editorMessage('');
+  renderEditor();
+  refreshIoText();
+  showScreen('editor');
+}
+document.getElementById('editEntryBtn').addEventListener('click', openEditor);
+document.getElementById('editorBackBtn').addEventListener('click', function(){
+  /* the game draws from the edited set from here on */
+  taskDecks = {}; lastTaskIdx = {};
+  showScreen('home');
+});
+
+/* export: download the whole set as JSON, for GitHub or another device */
+document.getElementById('exportBtn').addEventListener('click', function(){
+  refreshIoText();
+  try{
+    var blob = new Blob([ioText.value], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'sharansky-tasks.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    editorMessage('הקובץ sharansky-tasks.json ירד — אפשר להעלות אותו ל־GitHub או לייבא אותו במכשיר אחר.');
+  }catch(e){
+    document.getElementById('editorIo').open = true;
+    editorMessage('ההורדה נחסמה בדפדפן הזה. העתיקו את טקסט ה־JSON מהתיבה למטה.', true);
+  }
+});
+document.getElementById('copyJsonBtn').addEventListener('click', function(){
+  refreshIoText();
+  function fallback(){
+    document.getElementById('editorIo').open = true;
+    ioText.focus(); ioText.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    editorMessage(ok ? 'ה־JSON הועתק.' : 'הטקסט מסומן בתיבה למטה — העתיקו אותו ידנית.', !ok);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ioText.value).then(function(){
+      editorMessage('ה־JSON של כל המשימות הועתק.');
+    }, fallback);
+  } else fallback();
+});
+document.getElementById('refreshIoBtn').addEventListener('click', function(){
+  refreshIoText();
+  editorMessage('הטקסט עודכן מהמשימות הנוכחיות.');
+});
+
+function importFromText(text, sourceLabel){
+  var data;
+  try{ data = JSON.parse(text); }
+  catch(e){
+    editorMessage('הייבוא נכשל: זה לא קובץ JSON תקין.', true);
+    return;
+  }
+  if(!applyTopicsData(data)){
+    editorMessage('הייבוא נכשל: לא נמצאו משימות ב־JSON הזה.', true);
+    return;
+  }
+  saveTasks();
+  renderEditor();
+  refreshIoText();
+  editorMessage('יובאו ' + totalTaskCount() + ' משימות' + (sourceLabel ? ' ' + sourceLabel : '') + '. המשחק ישתמש בהן מעכשיו.');
+}
+var importFile = document.getElementById('importFile');
+document.getElementById('importFileBtn').addEventListener('click', function(){ importFile.click(); });
+importFile.addEventListener('change', function(){
+  var file = importFile.files && importFile.files[0];
+  importFile.value = '';
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){ importFromText(String(reader.result || ''), 'מהקובץ ' + file.name); };
+  reader.onerror = function(){ editorMessage('הייבוא נכשל: לא הצלחתי לקרוא את הקובץ.', true); };
+  reader.readAsText(file);
+});
+document.getElementById('importTextBtn').addEventListener('click', function(){
+  importFromText(ioText.value, 'מהטקסט');
+});
+
+/* reset to the original set: two-step, since it discards every edit */
+var resetBtn = document.getElementById('resetTasksBtn');
+resetBtn.addEventListener('click', function(){
+  if(resetBtn.getAttribute('data-armed') !== '1'){
+    resetBtn.setAttribute('data-armed', '1');
+    resetBtn.textContent = 'לאפס הכול למקור?';
+    resetBtn.classList.add('danger-armed');
+    setTimeout(function(){
+      resetBtn.removeAttribute('data-armed');
+      resetBtn.textContent = 'איפוס למקור';
+      resetBtn.classList.remove('danger-armed');
+    }, 3500);
+    return;
+  }
+  resetBtn.removeAttribute('data-armed');
+  resetBtn.textContent = 'איפוס למקור';
+  resetBtn.classList.remove('danger-armed');
+  applyTopicsData(JSON.parse(JSON.stringify(DEFAULT_TOPICS)));
+  try{ localStorage.removeItem(TASKS_STORAGE_KEY); }catch(e){}
+  renderEditor();
+  refreshIoText();
+  editorMessage('המשימות אופסו לגרסה המקורית (' + totalTaskCount() + ' משימות).');
+});
+
+updateEditorStatus();
+/* direct link for the host: ?edit=1 opens straight in edit mode */
+try{
+  if(new URLSearchParams(window.location.search).get('edit') === '1') openEditor();
+}catch(e){}
+</script>
+</body>
+</html>
