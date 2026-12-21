@@ -794,6 +794,12 @@ var CLIPS = {
     name:'קליפ הכבשים והצבים',
     video:'assets/tissue-clip.mp4'
   },
+  teachers:{
+    title:'המורות שלנו',
+    subtitle:'דמויות לאורך השנים',
+    name:'קליפ המורות',
+    video:'assets/teachers-clip.mp4'
+  },
   shabatia:{
     title:'שבתיה תשס״ח',
     subtitle:'עוד תמונות מהשבתיה, עם מוזיקת רקע',
@@ -1093,7 +1099,9 @@ var TOPICS = [
         "title": "כמה שיותר שמות של מורות",
         "detail": "בזמן קצוב! רשמו כמה שיותר שמות של מורות מהסמינר.",
         "timerSeconds": 60,
-        "timer": true
+        "timer": true,
+        "clip": "teachers",
+        "clipAfter": true
       },
       {
         "title": "כמה שיותר שמות של שירים",
@@ -2209,7 +2217,7 @@ drawTimer();
    code on GitHub, and reset restores the original 49 tasks.
    Reached from the discreet button on the opening screen or with
    ?edit=1 — deliberately not in the game navigation. */
-var TASKS_STORAGE_KEY = 'sharansky-game-tasks-v5';
+var TASKS_STORAGE_KEY = 'sharansky-game-tasks-v6';
 var storageOk = true;
 
 function sanitizeTask(t){
