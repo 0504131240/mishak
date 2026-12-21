@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מפגש בוגרות שרנסקי — משחק הגלגל</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#3c2140">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="חוזרות לשרנסקי">
 <style>
 :root{
   color-scheme: light dark;
@@ -360,6 +364,13 @@ figure{margin:0}
   opacity:.75;
 }
 .edit-entry:hover{color:var(--accent); opacity:1}
+.install-status{
+  max-width:520px; margin:6px auto 0; padding:12px 16px; border-radius:14px;
+  background:var(--card); border:1px solid var(--line); color:var(--ink);
+  font-size:.95rem; line-height:1.55; text-align:center;
+}
+.install-status .bar{height:8px; border-radius:99px; background:var(--line); margin-top:8px; overflow:hidden}
+.install-status .bar i{display:block; height:100%; width:0; background:var(--accent); transition:width .3s}
 .editor-toolbar{
   position:sticky; top:0; z-index:30; display:flex; flex-wrap:wrap; gap:8px;
   align-items:center; padding:14px 0 12px;
@@ -504,6 +515,8 @@ footer{text-align:center; color:var(--muted); padding:44px 20px 10px; font-size:
     </header>
     <div class="edit-entry-row">
       <button class="edit-entry" id="editEntryBtn" type="button">✎ מצב עריכה למנחה</button>
+      <button class="edit-entry" id="installBtn" type="button" hidden>⬇ התקנת המשחק כאפליקציה</button>
+      <div class="install-status" id="installStatus" hidden></div>
     </div>
     <footer>מפגש בוגרות סמינר שרנסקי · התמונות מהארכיון של המחזור</footer>
   </section>
@@ -2819,6 +2832,97 @@ updateEditorStatus();
 try{
   if(new URLSearchParams(window.location.search).get('edit') === '1') openEditor();
 }catch(e){}
+
+/* ---------- install as an app, and work without internet ----------
+   On the live site the game registers a service worker (sw.js). The
+   "התקנה" button opens the browser's install prompt where there is one
+   (Chrome, Edge), and saves every file the game uses — page, fonts,
+   photos, songs and clips — so the installed app works offline. In the
+   installed app the saved files are checked for updates on each launch
+   with internet (only changed files are downloaded again). Not shown
+   when the game runs from a local file (the Windows program). */
+(function(){
+  var btn = document.getElementById('installBtn'), box = document.getElementById('installStatus');
+  if(!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var READY_KEY = 'mishak-offline-ready';
+  var deferredPrompt = null, saving = false;
+
+  function allFiles(){
+    var set = {}, seen = [];
+    function walk(v){
+      if(typeof v === 'string'){ if(/^assets\//.test(v)) set[v] = 1; return; }
+      if(!v || typeof v !== 'object' || seen.indexOf(v) >= 0) return;
+      seen.push(v);
+      for(var k in v) if(Object.prototype.hasOwnProperty.call(v, k)) walk(v[k]);
+    }
+    walk(PHOTOS); walk(SONGS); walk(CLIPS); walk(TOPICS); walk(DEFAULT_TOPICS);
+    (document.documentElement.innerHTML.match(/assets\/[^'"\s)<>]+/g) || []).forEach(function(u){ set[u] = 1; });
+    ['./', 'manifest.webmanifest', 'fonts/fonts.css'].forEach(function(u){ set[u] = 1; });
+    for(var i = 0; i < 8; i++) set['fonts/f' + i + '.woff2'] = 1;
+    ['icons/icon-192.png','icons/icon-512.png','icons/favicon-32.png','icons/apple-touch-icon.png'].forEach(function(u){ set[u] = 1; });
+    return Object.keys(set);
+  }
+  function show(html){ box.hidden = false; box.innerHTML = html; }
+  function progress(d){
+    var pct = d.total ? Math.round(d.done / d.total * 100) : 0;
+    show('שומר את קבצי המשחק לשימוש בלי אינטרנט… ' + d.done + ' מתוך ' + d.total +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div style="opacity:.75;font-size:.85rem;margin-top:6px">אפשר להמשיך להשתמש באתר בינתיים. לא לסגור עד הסוף.</div>');
+  }
+  navigator.serviceWorker.addEventListener('message', function(e){
+    var d = e.data || {};
+    if(d.type === 'save-progress' && saving === true) progress(d);
+    if(d.type === 'save-done'){
+      saving = false;
+      if(d.failed){
+        show('נשמרו ' + d.done + ' מתוך ' + d.total + ' קבצים. ' + d.failed + ' קבצים לא נשמרו — בדקו את החיבור ולחצו שוב.');
+      }else{
+        try{ localStorage.setItem(READY_KEY, String(Date.now())); }catch(err){}
+        show('✓ המשחק מוכן לעבודה בלי אינטרנט' + (standalone ? '' : '<br><span style="opacity:.8;font-size:.88rem">' + installHint() + '</span>'));
+      }
+    }
+  });
+  function installHint(){
+    if(standalone) return '';
+    var ua = navigator.userAgent;
+    if(/iPhone|iPad|iPod/.test(ua)) return 'להתקנה באייפון: לחצו על כפתור השיתוף ואז "הוספה למסך הבית".';
+    if(deferredPrompt) return 'לחצו שוב על "התקנת המשחק כאפליקציה" כדי להוסיף אותו כאפליקציה.';
+    return 'להתקנה: בכרום או באדג׳, לחצו על סמל ההתקנה בצד שורת הכתובת, או בתפריט ⋮ ← "התקנת האפליקציה".';
+  }
+  function saveAll(quiet){
+    navigator.serviceWorker.ready.then(function(reg){
+      if(!reg.active) return;
+      saving = quiet ? 'quiet' : true;
+      if(!quiet) progress({done:0, total:allFiles().length});
+      reg.active.postMessage({type:'save-all', urls:allFiles()});
+    });
+  }
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferredPrompt = e;
+  });
+  window.addEventListener('appinstalled', function(){
+    deferredPrompt = null;
+    show('✓ המשחק הותקן. ' + (localStorage.getItem(READY_KEY) ? 'הוא מוכן לעבודה בלי אינטרנט.' : 'הקבצים נשמרים כעת לשימוש בלי אינטרנט…'));
+  });
+  btn.addEventListener('click', function(){
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){ deferredPrompt = null; });
+    }
+    if(!saving) saveAll(false);
+  });
+  navigator.serviceWorker.register('sw.js').then(function(){
+    if(standalone){
+      btn.textContent = '⟳ עדכון קבצי המשחק לשימוש בלי אינטרנט';
+      btn.hidden = false;
+      if(navigator.onLine) saveAll(true);
+      if(localStorage.getItem(READY_KEY)) show('✓ המשחק מוכן לעבודה בלי אינטרנט');
+    }else{
+      btn.hidden = false;
+    }
+  }).catch(function(){});
+})();
 </script>
 </body>
 </html>
