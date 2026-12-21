@@ -788,6 +788,12 @@ var CLIPS = {
     name:'קליפ יום ג׳',
     video:'assets/yomg-clip.mp4'
   },
+  tissue:{
+    title:'כבשים, צבים ויום התעמולה',
+    subtitle:'תמונות והסרטות משבתיה ג׳4',
+    name:'קליפ הכבשים והצבים',
+    video:'assets/tissue-clip.mp4'
+  },
   shabatia:{
     title:'שבתיה תשס״ח',
     subtitle:'עוד תמונות מהשבתיה, עם מוזיקת רקע',
@@ -1053,7 +1059,9 @@ var TOPICS = [
         "title": "למה משמשים טישויים?",
         "detail": "בנוסף לשימושים הקבועים, כמובן…",
         "answer": "הכנת כבשים",
-        "timerSeconds": 0
+        "timerSeconds": 0,
+        "clip": "tissue",
+        "clipAfter": true
       },
       {
         "title": "הזיכרון הראשון",
@@ -1129,7 +1137,7 @@ var TOPICS = [
         "title": "מאיזה אירוע התמונה?",
         "detail": "תמונה מהארכיון — שבתיה? מחנה? מפגש? נחשו את האירוע והשנה.",
         "timerSeconds": 0,
-        "photo": "assets/shabatia68-1.jpg",
+        "photo": "assets/shabatia-stage.jpg",
         "photoCaption": "שבתיה תשס\"ח",
         "clip": "shabatia",
         "captionAnswer": true
@@ -2201,7 +2209,7 @@ drawTimer();
    code on GitHub, and reset restores the original 49 tasks.
    Reached from the discreet button on the opening screen or with
    ?edit=1 — deliberately not in the game navigation. */
-var TASKS_STORAGE_KEY = 'sharansky-game-tasks-v4';
+var TASKS_STORAGE_KEY = 'sharansky-game-tasks-v5';
 var storageOk = true;
 
 function sanitizeTask(t){
