@@ -126,6 +126,8 @@ figure{margin:0}
   color:#2a1830; min-height:46px; box-shadow:0 8px 18px rgba(0,0,0,.25);
 }
 .topics button:hover{filter:brightness(1.08)}
+.topics button.done{opacity:.4; cursor:default; filter:grayscale(.5)}
+.wheel-left{text-align:center; color:var(--muted); font-weight:700; margin:6px 0 0}
 
 /* task screen (full screen, one task only) */
 .task-screen{min-height:100dvh; display:none; flex-direction:column; padding:22px 0 10px}
@@ -530,7 +532,7 @@ footer{text-align:center; color:var(--muted); padding:44px 20px 10px; font-size:
     <div class="wheel-stage">
       <div class="wheel-box">
         <div class="pointer" aria-hidden="true"></div>
-        <svg viewBox="0 0 520 520" role="img" aria-label="גלגל נושאים: שיר, מושגים, אנשים, הוואי, שאלות, רשימות, תמונות">
+        <svg viewBox="0 0 520 520" role="img" aria-label="גלגל נושאים">
           <g id="wheel"></g>
           <circle cx="260" cy="260" r="252" fill="none" stroke="rgba(255,250,240,.85)" stroke-width="7"/>
         </svg>
@@ -538,8 +540,12 @@ footer{text-align:center; color:var(--muted); padding:44px 20px 10px; font-size:
       </div>
       <p class="spin-hint" id="spinHint">לחצו על מרכז הגלגל כדי להתחיל</p>
     </div>
+    <p class="wheel-left" id="wheelLeft"></p>
     <p class="topics-label">או בחרו נושא ישירות:</p>
     <div class="topics" id="topicChips"></div>
+    <div class="edit-entry-row">
+      <button class="edit-entry" id="resetDecksBtn" type="button">↺ התחלה מחדש — כל המשימות חוזרות לגלגל</button>
+    </div>
   </section>
 
   <!-- one task, full screen -->
@@ -1236,6 +1242,7 @@ function showScreen(name){
      same task keeps it loaded, paused where it stopped */
   if(name !== 'task' && typeof stopSong === 'function') stopSong();
   if(name !== 'clip' && typeof stopClip === 'function') stopClip();
+  if(name === 'wheel' && typeof renderWheel === 'function' && !spinning) renderWheel();
   document.querySelectorAll('.screen').forEach(function(s){
     s.classList.toggle('active', s.id === 'screen-' + name);
   });
@@ -1370,42 +1377,83 @@ function point(angleDeg, r){
   var a = angleDeg * Math.PI / 180;
   return [CX + r * Math.sin(a), CY - r * Math.cos(a)];
 }
-TOPICS.forEach(function(topic, i){
-  var a0 = i * SEG, a1 = (i + 1) * SEG;
-  var p0 = point(a0, R), p1 = point(a1, R);
-  var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', 'M' + CX + ',' + CY + ' L' + p0[0] + ',' + p0[1] +
-    ' A' + R + ',' + R + ' 0 0 1 ' + p1[0] + ',' + p1[1] + ' Z');
-  path.setAttribute('fill', topic.color);
-  path.setAttribute('stroke', '#fffaf0');
-  path.setAttribute('stroke-width', '4');
-  wheel.appendChild(path);
+/* the wheel shows only categories that still have tasks left; a
+   category whose tasks were all played drops off, and the rest share
+   the circle. wheelTopics maps a slice back to its index in TOPICS. */
+var wheelTopics = [];
+function svgEl(tag){ return document.createElementNS('http://www.w3.org/2000/svg', tag); }
+function renderWheel(){
+  var list = activeTopics();
+  if(!list.length) list = [];
+  wheelTopics = list;
+  SEG = list.length ? 360 / list.length : 360;
+  while(wheel.firstChild) wheel.removeChild(wheel.firstChild);
+  list.forEach(function(ti, i){
+    var topic = TOPICS[ti];
+    var a0 = i * SEG, a1 = (i + 1) * SEG, el;
+    if(list.length === 1){
+      el = svgEl('circle');
+      el.setAttribute('cx', CX); el.setAttribute('cy', CY); el.setAttribute('r', R);
+    }else{
+      var p0 = point(a0, R), p1 = point(a1, R);
+      el = svgEl('path');
+      el.setAttribute('d', 'M' + CX + ',' + CY + ' L' + p0[0] + ',' + p0[1] +
+        ' A' + R + ',' + R + ' 0 ' + (SEG > 180 ? 1 : 0) + ' 1 ' + p1[0] + ',' + p1[1] + ' Z');
+    }
+    el.setAttribute('fill', topic.color);
+    el.setAttribute('stroke', '#fffaf0');
+    el.setAttribute('stroke-width', '4');
+    wheel.appendChild(el);
 
-  var mid = a0 + SEG / 2;
-  var tp = point(mid, R * 0.66);
-  var rot = mid - 90;
-  while(rot > 90) rot -= 180;
-  while(rot < -90) rot += 180;
-  var text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-  text.setAttribute('x', tp[0]); text.setAttribute('y', tp[1]);
-  text.setAttribute('text-anchor', 'middle');
-  text.setAttribute('dominant-baseline', 'middle');
-  text.setAttribute('transform', 'rotate(' + rot + ' ' + tp[0] + ' ' + tp[1] + ')');
-  text.setAttribute('fill', '#2a1830');
-  text.setAttribute('font-family', 'Heebo, sans-serif');
-  text.setAttribute('font-weight', '900');
-  text.setAttribute('font-size', '37');
-  text.textContent = topic.name;
-  wheel.appendChild(text);
-});
+    var mid = a0 + SEG / 2;
+    var tp = list.length === 1 ? [CX, CY - R * 0.62] : point(mid, R * 0.66);
+    /* few wide slices: labels stay level; many narrow ones: along the radius */
+    var rot = list.length <= 4 ? 0 : mid - 90;
+    while(rot > 90) rot -= 180;
+    while(rot < -90) rot += 180;
+    var text = svgEl('text');
+    text.setAttribute('x', tp[0]); text.setAttribute('y', tp[1]);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('dominant-baseline', 'middle');
+    text.setAttribute('transform', 'rotate(' + rot + ' ' + tp[0] + ' ' + tp[1] + ')');
+    text.setAttribute('fill', '#2a1830');
+    text.setAttribute('font-family', 'Heebo, sans-serif');
+    text.setAttribute('font-weight', '900');
+    text.setAttribute('font-size', list.length > 6 ? '37' : '42');
+    text.textContent = topic.name;
+    wheel.appendChild(text);
+  });
+  renderChips();
+  updateWheelState();
+}
 
 var chips = document.getElementById('topicChips');
-TOPICS.forEach(function(topic, i){
-  var b = document.createElement('button');
-  b.type = 'button'; b.textContent = topic.name; b.style.background = topic.color;
-  b.addEventListener('click', function(){ showTask(i); });
-  chips.appendChild(b);
-});
+function renderChips(){
+  while(chips.firstChild) chips.removeChild(chips.firstChild);
+  TOPICS.forEach(function(topic, i){
+    var left = remainingTasks(i);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = left ? topic.name + ' · ' + left : topic.name + ' ✓';
+    b.style.background = topic.color;
+    if(!left){ b.disabled = true; b.classList.add('done'); b.title = 'כל המשימות בקטגוריה הזו כבר שוחקו'; }
+    b.addEventListener('click', function(){ if(remainingTasks(i)) showTask(i); });
+    chips.appendChild(b);
+  });
+}
+function updateWheelState(){
+  var total = 0;
+  TOPICS.forEach(function(t, i){ total += remainingTasks(i); });
+  var allDone = total === 0;
+  spinBtn.disabled = allDone || spinning;
+  spinBtn.textContent = allDone ? '✓' : 'סובבו!';
+  document.getElementById('wheelLeft').textContent = allDone
+    ? 'כל המשימות במשחק שוחקו! 🎉'
+    : (total === 1 ? 'נשארה משימה אחת' : 'נשארו ' + total + ' משימות') +
+      (wheelTopics.length === 1 ? ', בקטגוריה אחרונה: ' + TOPICS[wheelTopics[0]].name : ' ב־' + wheelTopics.length + ' קטגוריות');
+  if(allDone) spinHint.textContent = 'סיימתן את כל המשימות. אפשר להתחיל מחדש בכפתור למטה.';
+  else if(/^סיימתן/.test(spinHint.textContent)) spinHint.textContent = 'לחצו על מרכז הגלגל לסיבוב הבא';
+}
 
 var rotation = 0, spinning = false;
 var spinBtn = document.getElementById('spinBtn'), spinHint = document.getElementById('spinHint');
@@ -1417,7 +1465,10 @@ spinBtn.addEventListener('click', function(){
   spinBtn.textContent = 'מסתובב…';
   spinHint.textContent = 'הגלגל מסתובב…';
   var winner = drawTopic();
-  var mid = winner * SEG + SEG / 2;
+  if(winner < 0){ spinning = false; document.body.classList.remove('spinning'); updateWheelState(); return; }
+  var slot = wheelTopics.indexOf(winner);
+  if(slot < 0){ renderWheel(); slot = wheelTopics.indexOf(winner); }
+  var mid = slot * SEG + SEG / 2;
   var jitter = (Math.random() - 0.5) * SEG * 0.7;
   var target = 360 - mid + jitter;
   var currentMod = ((rotation % 360) + 360) % 360;
@@ -1432,6 +1483,7 @@ spinBtn.addEventListener('click', function(){
     spinBtn.disabled = false;
     spinBtn.textContent = 'סובבו!';
     spinHint.textContent = 'יצא: ' + TOPICS[winner].name + '!';
+    spinning = false;
     /* brief beat so everyone sees where the wheel stopped, then the task */
     setTimeout(function(){ showTask(winner); }, 650);
   };
@@ -1454,16 +1506,20 @@ function shuffledIndices(n){
   }
   return a;
 }
-/* decks survive a page refresh in the same tab (sessionStorage), so a
-   reload mid-game does not bring back tasks that were already played;
-   closing the tab starts fresh. The signature resets the decks when the
-   task set changes (edit mode). */
-var DECKS_KEY = 'sharansky-game-decks-v1';
+/* play-through: every task in the game comes up exactly once. Each
+   category has its own shuffled deck; when it is empty the category is
+   finished and drops off the wheel. The wheel is balanced: one task from
+   each remaining category per round, in a shuffled order, never the same
+   category twice in a row. Progress is kept on this device
+   (localStorage), so a refresh or a closed window carries on where the
+   game stopped; "התחלה מחדש" brings every task back. The signature
+   resets progress when the task set changes (edit mode). */
+var DECKS_KEY = 'sharansky-game-progress-v2';
 function decksSignature(){ return TOPICS.map(function(t){ return t.tasks.length; }).join(','); }
 var taskDecks = {}, lastTaskIdx = {}, topicDeck = [], lastTopic = -1;
 (function loadDecks(){
   try{
-    var d = JSON.parse(sessionStorage.getItem(DECKS_KEY) || 'null');
+    var d = JSON.parse(localStorage.getItem(DECKS_KEY) || 'null');
     if(d && d.sig === decksSignature()){
       taskDecks = d.taskDecks || {}; lastTaskIdx = d.lastTaskIdx || {};
       topicDeck = d.topicDeck || []; lastTopic = typeof d.lastTopic === 'number' ? d.lastTopic : -1;
@@ -1472,24 +1528,36 @@ var taskDecks = {}, lastTaskIdx = {}, topicDeck = [], lastTopic = -1;
 })();
 function saveDecks(){
   try{
-    sessionStorage.setItem(DECKS_KEY, JSON.stringify({sig:decksSignature(), taskDecks:taskDecks,
+    localStorage.setItem(DECKS_KEY, JSON.stringify({sig:decksSignature(), taskDecks:taskDecks,
       lastTaskIdx:lastTaskIdx, topicDeck:topicDeck, lastTopic:lastTopic}));
   }catch(e){}
 }
-/* balanced wheel: every topic comes up once per round, in a shuffled
-   order, before any topic comes up again; never the same topic twice
-   in a row across rounds */
+function remainingTasks(i){
+  var deck = taskDecks[i];
+  return Array.isArray(deck) ? deck.length : TOPICS[i].tasks.length;
+}
+function activeTopics(){
+  var out = [];
+  TOPICS.forEach(function(t, i){ if(remainingTasks(i) > 0) out.push(i); });
+  return out;
+}
+function resetProgress(){
+  taskDecks = {}; lastTaskIdx = {}; topicDeck = []; lastTopic = -1;
+  saveDecks();
+}
 function drawTopic(){
+  var active = activeTopics();
+  if(!active.length) return -1;
+  topicDeck = topicDeck.filter(function(i){ return active.indexOf(i) >= 0; });
   if(topicDeck.length === 0){
-    topicDeck = shuffledIndices(TOPICS.length);
-    if(TOPICS.length > 1 && topicDeck[topicDeck.length - 1] === lastTopic){
+    topicDeck = shuffledIndices(active.length).map(function(k){ return active[k]; });
+    if(active.length > 1 && topicDeck[topicDeck.length - 1] === lastTopic){
       var t = topicDeck[topicDeck.length - 1];
       topicDeck[topicDeck.length - 1] = topicDeck[0];
       topicDeck[0] = t;
     }
   }
   var w = topicDeck.pop();
-  if(w >= TOPICS.length) w = Math.floor(Math.random() * TOPICS.length);
   lastTopic = w;
   saveDecks();
   return w;
@@ -1501,15 +1569,10 @@ function drawTask(topicIdx){
   if(!topic.tasks.length){
     return {title:'אין משימות בקטגוריה זו', detail:'כל המשימות בקטגוריה נמחקו במצב העריכה. אפשר להוסיף משימה חדשה במצב העריכה למנחה, או לאפס למקור.'};
   }
+  if(!Array.isArray(taskDecks[topicIdx])) taskDecks[topicIdx] = shuffledIndices(topic.tasks.length);
   var deck = taskDecks[topicIdx];
-  if(!deck || deck.length === 0){
-    deck = shuffledIndices(topic.tasks.length);
-    if(topic.tasks.length > 1 && deck[deck.length - 1] === lastTaskIdx[topicIdx]){
-      var tmp = deck[deck.length - 1];
-      deck[deck.length - 1] = deck[0];
-      deck[0] = tmp;
-    }
-    taskDecks[topicIdx] = deck;
+  if(!deck.length){
+    return {title:'כל המשימות בקטגוריה שוחקו', detail:'כל המשימות של "' + topic.name + '" כבר עלו במשחק. חזרו לגלגל לקטגוריה אחרת.'};
   }
   var idx = deck.pop();
   if(idx >= topic.tasks.length) idx = 0;
@@ -1815,7 +1878,7 @@ function showTask(topicIdx){
   } else {
     revealBtn.hidden = true;
   }
-  nextBtn.hidden = topic.tasks.length < 2;
+  nextBtn.hidden = remainingTasks(topicIdx) < 1;
   /* per-task timer length from edit mode, in seconds; 0 = no timer.
      Tasks from before edit mode only carry timer:true, meaning a minute */
   var taskSeconds = task.timerSeconds > 0 ? task.timerSeconds : (task.timer ? 60 : 0);
@@ -2292,6 +2355,7 @@ function applyTopicsData(data){
   if(Array.isArray(data)) list = data;
   else if(data && Array.isArray(data.topics)) list = data.topics;
   if(!list || !list.length) return false;
+  var sigBefore = decksSignature();
   var applied = 0;
   TOPICS.forEach(function(topic, i){
     var src = null;
@@ -2305,8 +2369,10 @@ function applyTopicsData(data){
     }
   });
   if(!applied) return false;
-  /* decks hold indices into the old set; start the draw fresh */
-  taskDecks = {}; lastTaskIdx = {};
+  /* decks hold indices into the old set: when the set changed, start
+     the draw fresh (the same set keeps the saved progress) */
+  if(typeof decksSignature === 'function' && decksSignature() !== sigBefore){ taskDecks = {}; lastTaskIdx = {}; topicDeck = []; lastTopic = -1; saveDecks(); }
+  if(typeof renderWheel === 'function' && wheel.firstChild) renderWheel();
   return true;
 }
 function saveTasks(){
@@ -2827,6 +2893,13 @@ resetBtn.addEventListener('click', function(){
 });
 
 updateEditorStatus();
+renderWheel();
+document.getElementById('resetDecksBtn').addEventListener('click', function(){
+  if(!confirm('להתחיל מחדש? כל המשימות יחזרו לגלגל, גם אלה שכבר שוחקו.')) return;
+  resetProgress();
+  spinHint.textContent = 'לחצו על מרכז הגלגל כדי להתחיל';
+  renderWheel();
+});
 /* direct link for the host: ?edit=1 opens straight in edit mode */
 try{
   if(new URLSearchParams(window.location.search).get('edit') === '1') openEditor();
