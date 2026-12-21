@@ -1108,7 +1108,7 @@ spinBtn.addEventListener('click', function(){
   spinBtn.disabled = true;
   spinBtn.textContent = 'מסתובב…';
   spinHint.textContent = 'הגלגל מסתובב…';
-  var winner = Math.floor(Math.random() * TOPICS.length);
+  var winner = drawTopic();
   var mid = winner * SEG + SEG / 2;
   var jitter = (Math.random() - 0.5) * SEG * 0.7;
   var target = 360 - mid + jitter;
@@ -1146,7 +1146,46 @@ function shuffledIndices(n){
   }
   return a;
 }
-var taskDecks = {}, lastTaskIdx = {};
+/* decks survive a page refresh in the same tab (sessionStorage), so a
+   reload mid-game does not bring back tasks that were already played;
+   closing the tab starts fresh. The signature resets the decks when the
+   task set changes (edit mode). */
+var DECKS_KEY = 'sharansky-game-decks-v1';
+function decksSignature(){ return TOPICS.map(function(t){ return t.tasks.length; }).join(','); }
+var taskDecks = {}, lastTaskIdx = {}, topicDeck = [], lastTopic = -1;
+(function loadDecks(){
+  try{
+    var d = JSON.parse(sessionStorage.getItem(DECKS_KEY) || 'null');
+    if(d && d.sig === decksSignature()){
+      taskDecks = d.taskDecks || {}; lastTaskIdx = d.lastTaskIdx || {};
+      topicDeck = d.topicDeck || []; lastTopic = typeof d.lastTopic === 'number' ? d.lastTopic : -1;
+    }
+  }catch(e){}
+})();
+function saveDecks(){
+  try{
+    sessionStorage.setItem(DECKS_KEY, JSON.stringify({sig:decksSignature(), taskDecks:taskDecks,
+      lastTaskIdx:lastTaskIdx, topicDeck:topicDeck, lastTopic:lastTopic}));
+  }catch(e){}
+}
+/* balanced wheel: every topic comes up once per round, in a shuffled
+   order, before any topic comes up again; never the same topic twice
+   in a row across rounds */
+function drawTopic(){
+  if(topicDeck.length === 0){
+    topicDeck = shuffledIndices(TOPICS.length);
+    if(TOPICS.length > 1 && topicDeck[topicDeck.length - 1] === lastTopic){
+      var t = topicDeck[topicDeck.length - 1];
+      topicDeck[topicDeck.length - 1] = topicDeck[0];
+      topicDeck[0] = t;
+    }
+  }
+  var w = topicDeck.pop();
+  if(w >= TOPICS.length) w = Math.floor(Math.random() * TOPICS.length);
+  lastTopic = w;
+  saveDecks();
+  return w;
+}
 function drawTask(topicIdx){
   var topic = TOPICS[topicIdx];
   /* edit mode can delete every task in a category; the game then
@@ -1165,7 +1204,9 @@ function drawTask(topicIdx){
     taskDecks[topicIdx] = deck;
   }
   var idx = deck.pop();
+  if(idx >= topic.tasks.length) idx = 0;
   lastTaskIdx[topicIdx] = idx;
+  saveDecks();
   return topic.tasks[idx];
 }
 /* random task photos follow the same rule: no photo repeats until
