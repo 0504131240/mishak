@@ -1382,9 +1382,26 @@ function point(angleDeg, r){
    the circle. wheelTopics maps a slice back to its index in TOPICS. */
 var wheelTopics = [];
 function svgEl(tag){ return document.createElementNS('http://www.w3.org/2000/svg', tag); }
+/* below MIN_WHEEL categories the wheel would look bare: from then on it
+   keeps the last MIN_WHEEL categories on it, and a finished one stays as
+   a faded slice that the wheel never stops on */
+var MIN_WHEEL = 4, wheelFrozen = null;
+function wheelList(){
+  var active = activeTopics();
+  if(active.length >= MIN_WHEEL || active.length === 0 || TOPICS.length <= active.length){ wheelFrozen = null; return active; }
+  var ok = Array.isArray(wheelFrozen) && active.every(function(i){ return wheelFrozen.indexOf(i) >= 0; });
+  if(!ok){
+    wheelFrozen = active.slice();
+    for(var i = 0; i < TOPICS.length && wheelFrozen.length < Math.min(MIN_WHEEL, TOPICS.length); i++){
+      if(wheelFrozen.indexOf(i) < 0) wheelFrozen.push(i);
+    }
+    wheelFrozen.sort(function(a, b){ return a - b; });
+    saveDecks();
+  }
+  return wheelFrozen.slice();
+}
 function renderWheel(){
-  var list = activeTopics();
-  if(!list.length) list = [];
+  var list = wheelList();
   wheelTopics = list;
   SEG = list.length ? 360 / list.length : 360;
   while(wheel.firstChild) wheel.removeChild(wheel.firstChild);
@@ -1400,9 +1417,11 @@ function renderWheel(){
       el.setAttribute('d', 'M' + CX + ',' + CY + ' L' + p0[0] + ',' + p0[1] +
         ' A' + R + ',' + R + ' 0 ' + (SEG > 180 ? 1 : 0) + ' 1 ' + p1[0] + ',' + p1[1] + ' Z');
     }
+    var finished = remainingTasks(ti) === 0;
     el.setAttribute('fill', topic.color);
     el.setAttribute('stroke', '#fffaf0');
     el.setAttribute('stroke-width', '4');
+    if(finished) el.setAttribute('fill-opacity', '0.35');
     wheel.appendChild(el);
 
     var mid = a0 + SEG / 2;
@@ -1420,7 +1439,8 @@ function renderWheel(){
     text.setAttribute('font-family', 'Heebo, sans-serif');
     text.setAttribute('font-weight', '900');
     text.setAttribute('font-size', list.length > 6 ? '37' : '42');
-    text.textContent = topic.name;
+    text.textContent = topic.name + (finished ? ' ✓' : '');
+    if(finished) text.setAttribute('fill-opacity', '0.45');
     wheel.appendChild(text);
   });
   renderChips();
@@ -1450,7 +1470,7 @@ function updateWheelState(){
   document.getElementById('wheelLeft').textContent = allDone
     ? 'כל המשימות במשחק שוחקו! 🎉'
     : (total === 1 ? 'נשארה משימה אחת' : 'נשארו ' + total + ' משימות') +
-      (wheelTopics.length === 1 ? ', בקטגוריה אחרונה: ' + TOPICS[wheelTopics[0]].name : ' ב־' + wheelTopics.length + ' קטגוריות');
+      (activeTopics().length === 1 ? ', בקטגוריה אחרונה: ' + TOPICS[activeTopics()[0]].name : ' ב־' + activeTopics().length + ' קטגוריות');
   if(allDone) spinHint.textContent = 'סיימתן את כל המשימות. אפשר להתחיל מחדש בכפתור למטה.';
   else if(/^סיימתן/.test(spinHint.textContent)) spinHint.textContent = 'לחצו על מרכז הגלגל לסיבוב הבא';
 }
@@ -1523,13 +1543,14 @@ var taskDecks = {}, lastTaskIdx = {}, topicDeck = [], lastTopic = -1;
     if(d && d.sig === decksSignature()){
       taskDecks = d.taskDecks || {}; lastTaskIdx = d.lastTaskIdx || {};
       topicDeck = d.topicDeck || []; lastTopic = typeof d.lastTopic === 'number' ? d.lastTopic : -1;
+      wheelFrozen = Array.isArray(d.wheelFrozen) ? d.wheelFrozen : null;
     }
   }catch(e){}
 })();
 function saveDecks(){
   try{
     localStorage.setItem(DECKS_KEY, JSON.stringify({sig:decksSignature(), taskDecks:taskDecks,
-      lastTaskIdx:lastTaskIdx, topicDeck:topicDeck, lastTopic:lastTopic}));
+      lastTaskIdx:lastTaskIdx, topicDeck:topicDeck, lastTopic:lastTopic, wheelFrozen:wheelFrozen}));
   }catch(e){}
 }
 function remainingTasks(i){
@@ -1542,7 +1563,7 @@ function activeTopics(){
   return out;
 }
 function resetProgress(){
-  taskDecks = {}; lastTaskIdx = {}; topicDeck = []; lastTopic = -1;
+  taskDecks = {}; lastTaskIdx = {}; topicDeck = []; lastTopic = -1; wheelFrozen = null;
   saveDecks();
 }
 function drawTopic(){
